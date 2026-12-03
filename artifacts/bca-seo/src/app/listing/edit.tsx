@@ -7,10 +7,11 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Chips, EmptyState, ErrorBanner, Field, Loading, Notice, Screen, Section } from '@/components/ui';
-import { api, ApiError, errorMessage, fileForm, type PickedFile } from '@/lib/api';
+import { api, ApiError, errorMessage, fileForm } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { confirm, notify } from '@/lib/dialogs';
 import { parseNumber } from '@/lib/format';
+import { pickedFromAsset } from '@/lib/pick';
 import { EDUCATION_LEVELS, KINDS } from '@/lib/kinds';
 import type { Kind, Listing } from '@/lib/types';
 import { colors, fonts, radius, space, type } from '@/theme';
@@ -73,13 +74,6 @@ const PRICE_UNITS: Partial<Record<Kind, string>> = {
   piscine: 'FCFA / entrée',
   ecole: 'FCFA / an',
 };
-
-function guessMime(asset: ImagePicker.ImagePickerAsset): string {
-  if (asset.mimeType) return asset.mimeType;
-  const ext = (asset.fileName ?? asset.uri).split('.').pop()?.toLowerCase();
-  if (asset.type === 'video') return ext === 'mov' ? 'video/quicktime' : ext === 'webm' ? 'video/webm' : 'video/mp4';
-  return ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
-}
 
 export default function EditListingScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
@@ -218,16 +212,9 @@ export default function EditListingScreen() {
     try {
       for (const [i, asset] of assets.entries()) {
         setUpload(`Envoi ${i + 1} sur ${assets.length}…`);
-        const mimeType = guessMime(asset);
-        const file: PickedFile = {
-          uri: asset.uri,
-          name: asset.fileName ?? `media-${Date.now()}.${mimeType.split('/')[1] ?? 'jpg'}`,
-          mimeType,
-          file: asset.file,
-        };
         const res = await api<{ item: Listing }>(`/listings/${listingId}/media`, {
           method: 'POST',
-          form: fileForm(file),
+          form: fileForm(pickedFromAsset(asset)),
         });
         current = res.item;
         setListing(current);

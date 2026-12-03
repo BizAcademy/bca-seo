@@ -282,46 +282,7 @@ export function ContactsArt({ scale }: { scale?: number }) {
   );
 }
 
-// --- 5. Annonces vérifiées ------------------------------------------------------------
-
-export function TrustArt({ scale }: { scale?: number }) {
-  return (
-    <Stage scale={scale}>
-      <View style={at(28, 18, [styles.card, styles.listingCard])}>
-        <View style={styles.listingPhoto}>
-          <Icon name="image" size={24} color={C.accent} />
-        </View>
-        <View style={styles.listingBody}>
-          <Text style={styles.cardTitle} numberOfLines={1}>
-            Studio meublé
-          </Text>
-          <View style={styles.row4}>
-            <Icon name="map-pin" size={9} color={C.grayDark} />
-            <Text style={styles.cardSub}>Yaoundé · Bastos</Text>
-          </View>
-          <View style={styles.approved}>
-            <Text style={styles.approvedText}>Validée</Text>
-          </View>
-        </View>
-      </View>
-      <View style={at(170, 6, styles.shieldRing)}>
-        <View style={styles.shield}>
-          <Icon name="shield" size={26} color={C.white} />
-        </View>
-      </View>
-      <View style={at(124, 160, [styles.card, styles.chip])}>
-        <Avatar initials="A" size={16} color={C.ink} />
-        <Text style={styles.chipText} numberOfLines={1}>
-          Équipe BCA SEO
-        </Text>
-      </View>
-      <Spark x={14} y={190} color={C.accent} rotate={-30} />
-      <Spark x={240} y={110} color={C.green} rotate={40} w={6} />
-    </Stage>
-  );
-}
-
-// --- 6. Connexion / inscription -------------------------------------------------------
+// --- 5. Connexion / inscription -------------------------------------------------------
 
 export function LoginArt({ scale, variant = 'login' }: { scale?: number; variant?: 'login' | 'register' }) {
   const register = variant === 'register';
@@ -359,7 +320,6 @@ const shadow = '0px 8px 20px rgba(29, 36, 51, 0.10)';
 const styles = StyleSheet.create({
   stage: { width: W, height: H },
   row2: { flexDirection: 'row', gap: 2 },
-  row4: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   row6: { flexDirection: 'row', gap: 6 },
   lines: { gap: 4 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.accentMid },
@@ -510,36 +470,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     boxShadow: '0px 6px 14px rgba(22, 163, 90, 0.35)',
-  },
-
-  // Annonces vérifiées
-  listingCard: { width: 168, borderRadius: 18, overflow: 'hidden' },
-  listingPhoto: { height: 78, backgroundColor: C.accentPale, alignItems: 'center', justifyContent: 'center' },
-  listingBody: { padding: 11, gap: 5 },
-  approved: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    backgroundColor: C.greenSoft,
-  },
-  approvedText: { fontFamily: fonts.semibold, fontSize: 9.5, color: C.green },
-  shieldRing: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
-    backgroundColor: C.greenSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  shield: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: C.green,
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: '0px 8px 18px rgba(22, 163, 90, 0.35)',
   },
 
   // Connexion

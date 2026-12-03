@@ -8,6 +8,7 @@ import { accountRouter } from './routes/account.js';
 import { adminRouter } from './routes/admin.js';
 import { directoryRouter } from './routes/directory.js';
 import { listingsRouter } from './routes/listings.js';
+import { welcomeRouter } from './routes/welcome.js';
 
 export function createApp() {
   const app = express();
@@ -45,6 +46,7 @@ export function createApp() {
   app.use(accountRouter);
   app.use(listingsRouter);
   app.use(directoryRouter);
+  app.use(welcomeRouter);
   app.use(adminRouter);
 
   app.use((_req, _res, next) => next(new HttpError(404, 'Route introuvable.')));

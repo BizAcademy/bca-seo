@@ -22,15 +22,23 @@ const DOC_TYPES: Record<string, { ext: string }> = {
   'application/pdf': { ext: '.pdf' },
 };
 
+const IMAGE_TYPES = Object.fromEntries(Object.entries(MEDIA_TYPES).filter(([, t]) => t.kind === 'image'));
+
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
+/** Dossier des images des pages d'accueil (les autres dossiers portent l'identifiant d'un utilisateur). */
+const WELCOME_FOLDER = 'accueil';
+
 fs.mkdirSync(config.uploadDir, { recursive: true });
 
-function storageFor(types: Record<string, { ext: string }>) {
+/** Par défaut, chaque utilisateur a son propre dossier. */
+const userFolder = (req: Request) => currentUser(req).id;
+
+function storageFor(types: Record<string, { ext: string }>, folder: (req: Request) => string = userFolder) {
   return multer.diskStorage({
     destination(req, _file, cb) {
-      const dir = path.join(config.uploadDir, currentUser(req as Request).id);
+      const dir = path.join(config.uploadDir, folder(req as Request));
       fs.mkdir(dir, { recursive: true }, (err) => cb(err, dir));
     },
     filename(_req, file, cb) {
@@ -57,6 +65,12 @@ export const cvUpload = multer({
   storage: storageFor(DOC_TYPES),
   limits: { fileSize: MAX_FILE_BYTES, files: 1 },
   fileFilter: filterFor(DOC_TYPES, 'Le CV doit être un fichier PDF.'),
+});
+
+export const welcomeImageUpload = multer({
+  storage: storageFor(IMAGE_TYPES, () => WELCOME_FOLDER),
+  limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
+  fileFilter: filterFor(IMAGE_TYPES, 'Image non acceptée. Formats : JPG, PNG ou WebP.'),
 });
 
 export function mediaKind(mimetype: string): 'image' | 'video' {
