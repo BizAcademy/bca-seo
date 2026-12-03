@@ -1,11 +1,13 @@
+import Feather from '@expo/vector-icons/Feather';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Button, ErrorBanner, Field, Notice, Screen, Section } from '@/components/ui';
+import { Button, Card, ErrorBanner, Field, Notice, Screen, Section } from '@/components/ui';
 import { api, ApiError, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { initials } from '@/lib/format';
 import type { User } from '@/lib/types';
-import { colors, radius, space, type } from '@/theme';
+import { colors, fonts, radius, space, type } from '@/theme';
 
 function ProfileForm({ user }: { user: User }) {
   const { setUser, logout } = useAuth();
@@ -45,16 +47,21 @@ function ProfileForm({ user }: { user: User }) {
 
   return (
     <Screen>
-      <View style={styles.identity}>
+      <Card style={styles.identity}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{initials(user.fullName)}</Text>
         </View>
         <View style={styles.identityText}>
           <Text style={type.title}>{user.fullName}</Text>
           <Text style={type.small}>{user.email}</Text>
-          {user.role === 'admin' ? <Text style={styles.adminTag}>Administrateur</Text> : null}
+          {user.role === 'admin' ? (
+            <View style={styles.adminTag}>
+              <Feather name="shield" size={12} color={colors.greenDark} />
+              <Text style={styles.adminTagText}>Administrateur</Text>
+            </View>
+          ) : null}
         </View>
-      </View>
+      </Card>
 
       <Section title="Mes informations">
         <Text style={[type.small, styles.help]}>
@@ -89,15 +96,6 @@ function ProfileForm({ user }: { user: User }) {
   );
 }
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('');
-}
-
 export default function AccountScreen() {
   const { user } = useAuth();
   // L'écran n'est accessible que connecté (voir app/_layout.tsx).
@@ -106,17 +104,29 @@ export default function AccountScreen() {
 
 const styles = StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  identityText: { flex: 1, gap: 2 },
+  identityText: { flex: 1, gap: 2, minWidth: 0 },
   avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: radius.lg,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     backgroundColor: colors.blue,
     alignItems: 'center',
     justifyContent: 'center',
+    boxShadow: '0px 8px 18px rgba(65, 68, 231, 0.25)',
   },
-  avatarText: { color: colors.white, fontSize: 22, fontWeight: '700' },
-  adminTag: { ...type.label, color: colors.green, marginTop: 2 },
+  avatarText: { fontFamily: fonts.bold, color: colors.white, fontSize: 22 },
+  adminTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    marginTop: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.greenSoft,
+  },
+  adminTagText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.greenDark },
   help: { marginTop: -space.sm },
   row: { flexDirection: 'row', gap: space.md },
   col: { flex: 1 },

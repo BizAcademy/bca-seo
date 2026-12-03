@@ -13,7 +13,7 @@ import { confirm, notify } from '@/lib/dialogs';
 import { parseNumber } from '@/lib/format';
 import { EDUCATION_LEVELS, KINDS } from '@/lib/kinds';
 import type { Kind, Listing } from '@/lib/types';
-import { colors, radius, space, type } from '@/theme';
+import { colors, fonts, radius, space, type } from '@/theme';
 
 const MAX_MEDIA = 15;
 
@@ -498,18 +498,18 @@ const styles = StyleSheet.create({
   thumbWrap: { position: 'relative' },
   thumb: { width: 104, height: 104, borderRadius: radius.md, backgroundColor: colors.surface },
   videoThumb: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  videoLabel: { color: colors.white, fontSize: 12, fontWeight: '600' },
+  videoLabel: { fontFamily: fonts.semibold, color: colors.white, fontSize: 12 },
   remove: {
     position: 'absolute',
-    top: 4,
-    right: 4,
+    top: 6,
+    right: 6,
     width: 28,
     height: 28,
-    borderRadius: radius.sm,
-    backgroundColor: 'rgba(15, 27, 43, 0.8)',
+    borderRadius: 14,
+    backgroundColor: 'rgba(16, 24, 40, 0.75)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   pressed: { opacity: 0.7 },
-  link: { ...type.body, color: colors.blue, fontWeight: '600', textDecorationLine: 'underline' },
+  link: { fontFamily: fonts.semibold, fontSize: 15, color: colors.blue, textDecorationLine: 'underline' },
 });

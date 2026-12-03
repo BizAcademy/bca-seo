@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { Media } from '@/lib/types';
-import { colors, radius, space } from '@/theme';
+import { colors, fonts, radius, space } from '@/theme';
 
 function VideoItem({ url, width }: { url: string; width: number }) {
   const player = useVideoPlayer(url);
@@ -67,12 +67,12 @@ const styles = StyleSheet.create({
   item: { aspectRatio: 4 / 3, backgroundColor: colors.ink },
   counter: {
     position: 'absolute',
-    right: space.sm,
-    bottom: space.sm,
-    paddingHorizontal: space.sm,
-    paddingVertical: 2,
-    borderRadius: radius.sm,
-    backgroundColor: 'rgba(15, 27, 43, 0.75)',
+    right: space.md,
+    bottom: space.md,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(16, 24, 40, 0.72)',
   },
-  counterText: { color: colors.white, fontSize: 12, fontWeight: '600' },
+  counterText: { fontFamily: fonts.semibold, color: colors.white, fontSize: 12 },
 });

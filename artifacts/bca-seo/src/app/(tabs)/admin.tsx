@@ -1,40 +1,25 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { ListingCard } from '@/components/ListingCard';
-import { Button, Chips, EmptyState, ErrorBanner, Loading, Screen } from '@/components/ui';
+import { Button, Card, Chips, EmptyState, ErrorBanner, Loading, Screen, SearchBar } from '@/components/ui';
 import { api, errorMessage, query } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { confirm, notify } from '@/lib/dialogs';
 import { formatPhone } from '@/lib/format';
 import type { AdminStats, Listing, Page, Status, User } from '@/lib/types';
-import { colors, radius, space, type } from '@/theme';
+import { colors, fonts, radius, space, type } from '@/theme';
 
 type Tab = 'listings' | 'users';
 type StatusFilter = Status | 'all';
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: 'warning' }) {
   return (
-    <View style={styles.stat}>
+    <Card style={styles.stat}>
       <Text style={[styles.statValue, tone === 'warning' && value > 0 && styles.statWarning]}>{value}</Text>
-      <Text style={type.small}>{label}</Text>
-    </View>
-  );
-}
-
-function SearchInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
-  return (
-    <TextInput
-      value={value}
-      onChangeText={onChange}
-      placeholder={placeholder}
-      placeholderTextColor="#8C97A5"
-      style={styles.search}
-      autoCapitalize="none"
-      autoCorrect={false}
-      accessibilityLabel={placeholder}
-    />
+      <Text style={styles.statLabel}>{label}</Text>
+    </Card>
   );
 }
 
@@ -105,7 +90,12 @@ function ListingsPanel({ version }: { version: number }) {
         value={status}
         onChange={setStatus}
       />
-      <SearchInput value={q} onChange={setQ} placeholder="Rechercher une annonce, une ville, un auteur…" />
+      <SearchBar
+        value={q}
+        onChangeText={setQ}
+        placeholder="Rechercher une annonce, une ville, un auteur…"
+        label="Rechercher une annonce"
+      />
       {error ? <ErrorBanner message={error} /> : null}
       {items === null && !error ? (
         <Loading />
@@ -194,7 +184,7 @@ function UserRow({ user, self, onChanged, onDeleted }: {
   }
 
   return (
-    <View style={styles.userRow}>
+    <Card style={styles.userRow}>
       <View style={styles.userHead}>
         <Text style={type.heading}>{user.fullName}</Text>
         {user.role === 'admin' ? <Text style={[styles.tag, styles.tagAdmin]}>Admin</Text> : null}
@@ -229,7 +219,7 @@ function UserRow({ user, self, onChanged, onDeleted }: {
           <Button label="Supprimer" variant="danger" onPress={remove} loading={busy === 'delete'} disabled={!!busy} />
         </View>
       )}
-    </View>
+    </Card>
   );
 }
 
@@ -239,7 +229,12 @@ function UsersPanel({ version, selfId }: { version: number; selfId: string }) {
 
   return (
     <View style={styles.panel}>
-      <SearchInput value={q} onChange={setQ} placeholder="Nom, e-mail, ville ou numéro…" />
+      <SearchBar
+        value={q}
+        onChangeText={setQ}
+        placeholder="Nom, e-mail, ville ou numéro…"
+        label="Rechercher un utilisateur"
+      />
       {error ? <ErrorBanner message={error} /> : null}
       {items === null && !error ? (
         <Loading />
@@ -290,14 +285,14 @@ export default function AdminScreen() {
   if (!user || !isAdmin) {
     return (
       <Screen>
-        <EmptyState title="Accès réservé" text="Cette page est réservée aux administrateurs de BCA SEO." />
+        <EmptyState icon="lock" title="Accès réservé" text="Cette page est réservée aux administrateurs de BCA SEO." />
       </Screen>
     );
   }
 
   return (
     <Screen>
-      <Text style={type.title}>Tableau de bord</Text>
+      <Text style={type.display}>Tableau de bord</Text>
       {error ? <ErrorBanner message={error} /> : null}
       {stats ? (
         <View style={styles.stats}>
@@ -325,43 +320,22 @@ export default function AdminScreen() {
 
 const styles = StyleSheet.create({
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  stat: {
-    flexGrow: 1,
-    flexBasis: 120,
-    padding: space.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-    gap: 2,
-  },
-  statValue: { fontSize: 24, fontWeight: '700', color: colors.blue },
+  stat: { flexGrow: 1, flexBasis: 96, paddingHorizontal: 14, paddingVertical: 14, gap: 2 },
+  statValue: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, color: colors.blue },
   statWarning: { color: colors.warning },
+  statLabel: { ...type.small, color: colors.text },
   panel: { gap: space.md },
   list: { gap: space.md },
   listingItem: { gap: 4 },
   author: { paddingLeft: space.xs },
-  search: {
-    ...type.body,
-    minHeight: 44,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
-  },
-  userRow: {
-    gap: 4,
-    padding: space.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-  },
+  userRow: { gap: 4, padding: space.lg },
   userHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
   tag: {
+    fontFamily: fonts.semibold,
     fontSize: 12,
-    fontWeight: '600',
-    paddingHorizontal: space.sm,
-    paddingVertical: 2,
-    borderRadius: radius.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
     overflow: 'hidden',
   },
   tagAdmin: { backgroundColor: colors.blueSoft, color: colors.blueDark },

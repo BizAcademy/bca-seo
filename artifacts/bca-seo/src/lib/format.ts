@@ -24,6 +24,16 @@ export function whatsappLink(international: string, message: string): string {
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
+/** Initiales d'un nom (deux lettres au plus) : « Jean Kamga » -> « JK ». */
+export function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
 export function years(n: number): string {
   return n <= 1 ? `${n} an` : `${n} ans`;
 }

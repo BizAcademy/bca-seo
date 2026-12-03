@@ -1,42 +1,44 @@
 import Feather from '@expo/vector-icons/Feather';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
-import { StyleSheet, Text, type ColorValue } from 'react-native';
+import type { ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Wordmark } from '@/components/auth-ui';
 import { useAuth } from '@/lib/auth';
-import { colors } from '@/theme';
-
-function Wordmark() {
-  return (
-    <Text style={styles.wordmark} accessibilityRole="header">
-      BCA <Text style={styles.wordmarkAccent}>SEO</Text>
-    </Text>
-  );
-}
+import { colors, fonts } from '@/theme';
 
 type IconName = ComponentProps<typeof Feather>['name'];
 
 function tabIcon(name: IconName) {
   return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Feather name={name} size={size} color={typeof color === 'string' ? color : colors.muted} />;
+    return <Feather name={name} size={size - 2} color={typeof color === 'string' ? color : colors.muted} />;
   };
 }
 
 export default function TabsLayout() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: colors.blue,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { borderTopColor: colors.line, backgroundColor: colors.white },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        // Barre un peu plus haute que celle par défaut : le libellé en Outfit n'est plus rogné.
+        tabBarStyle: {
+          borderTopColor: colors.line,
+          backgroundColor: colors.white,
+          height: 62 + insets.bottom,
+          paddingTop: 4,
+          paddingBottom: insets.bottom + 4,
+        },
+        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
         headerStyle: { backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },
         headerShadowVisible: false,
-        headerTitleStyle: { color: colors.ink, fontWeight: '700' },
-        sceneStyle: { backgroundColor: colors.white },
+        headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 18, color: colors.ink },
+        sceneStyle: { backgroundColor: colors.page },
       }}>
       <Tabs.Screen
         name="index"
@@ -57,6 +59,7 @@ export default function TabsLayout() {
         name="mine"
         options={{
           title: 'Mes annonces',
+          tabBarLabel: 'Annonces',
           tabBarIcon: tabIcon('layers'),
         }}
       />
@@ -79,8 +82,3 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  wordmark: { fontSize: 20, fontWeight: '800', color: colors.blue, letterSpacing: 0.5 },
-  wordmarkAccent: { color: colors.green },
-});

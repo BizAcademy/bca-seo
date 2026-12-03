@@ -1,5 +1,5 @@
 import Feather from '@expo/vector-icons/Feather';
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -10,13 +10,15 @@ import {
   TextInput,
   View,
   type StyleProp,
-  type TextInputProps,
   type ViewStyle,
 } from 'react-native';
 
 import { STATUS_LABELS } from '@/lib/kinds';
 import type { Status } from '@/lib/types';
-import { colors, MAX_WIDTH, radius, space, type } from '@/theme';
+import { colors, fonts, MAX_WIDTH, radius, shadow, space, type } from '@/theme';
+
+// Le champ de saisie est celui des écrans de connexion : même rendu partout.
+export { AuthField as Field } from './auth-ui';
 
 type IconName = ComponentProps<typeof Feather>['name'];
 
@@ -46,15 +48,20 @@ export function Screen({
   );
 }
 
+/** Panneau blanc arrondi posé sur le fond de page. */
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.card, style]}>{children}</View>;
+}
+
 export function Section({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <View style={styles.section}>
+    <Card style={styles.section}>
       <View style={styles.sectionHead}>
-        <Text style={type.heading}>{title}</Text>
+        <Text style={[type.heading, styles.sectionTitle]}>{title}</Text>
         {action}
       </View>
       {children}
-    </View>
+    </Card>
   );
 }
 
@@ -110,36 +117,55 @@ export function Button({
 
 const VARIANTS: Record<Variant, { bg: string; pressed: string; fg: string; border: string }> = {
   primary: { bg: colors.blue, pressed: colors.blueDark, fg: colors.white, border: colors.blue },
-  secondary: { bg: colors.white, pressed: colors.surface, fg: colors.blue, border: colors.line },
+  secondary: { bg: colors.white, pressed: colors.blueSoft, fg: colors.blue, border: colors.blueLine },
   whatsapp: { bg: colors.green, pressed: colors.greenDark, fg: colors.white, border: colors.green },
-  danger: { bg: colors.white, pressed: colors.dangerSoft, fg: colors.danger, border: colors.line },
-  ghost: { bg: 'transparent', pressed: colors.surface, fg: colors.blue, border: 'transparent' },
+  danger: { bg: colors.white, pressed: colors.dangerSoft, fg: colors.danger, border: colors.dangerLine },
+  ghost: { bg: 'transparent', pressed: colors.blueSoft, fg: colors.blue, border: 'transparent' },
 };
 
-// --- Champs de formulaire ------------------------------------------------------
+// --- Recherche et filtres --------------------------------------------------------
 
-export function Field({
+/** Barre de recherche : loupe, champ, croix pour effacer. */
+export function SearchBar({
+  value,
+  onChangeText,
+  placeholder,
+  onSubmit,
   label,
-  error,
-  hint,
-  style,
-  ...input
-}: TextInputProps & { label: string; error?: string | null; hint?: string }) {
+}: {
+  value: string;
+  onChangeText: (text: string) => void;
+  placeholder: string;
+  onSubmit?: () => void;
+  label: string;
+}) {
+  const [focused, setFocused] = useState(false);
   return (
-    <View style={styles.field}>
-      <Text style={type.label}>{label}</Text>
+    <View style={[styles.searchBox, focused && styles.searchFocused]}>
+      <Feather name="search" size={18} color={focused ? colors.blue : colors.muted} />
       <TextInput
-        placeholderTextColor="#8C97A5"
-        style={[styles.input, input.multiline && styles.multiline, !!error && styles.inputError, style]}
-        aria-invalid={!!error}
-        {...input}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={colors.placeholder}
+        style={styles.searchInput}
+        returnKeyType="search"
+        onSubmitEditing={onSubmit}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        autoCapitalize="none"
+        autoCorrect={false}
+        accessibilityLabel={label}
       />
-      {error ? (
-        <Text style={styles.error} role="alert">
-          {error}
-        </Text>
-      ) : hint ? (
-        <Text style={type.small}>{hint}</Text>
+      {value ? (
+        <Pressable
+          onPress={() => onChangeText('')}
+          accessibilityRole="button"
+          accessibilityLabel="Effacer la recherche"
+          hitSlop={10}
+          style={styles.clear}>
+          <Feather name="x" size={14} color={colors.text} />
+        </Pressable>
       ) : null}
     </View>
   );
@@ -157,7 +183,7 @@ export function Chips<T extends string>({
   label?: string;
 }) {
   return (
-    <View style={styles.field}>
+    <View style={styles.chipsField}>
       {label ? <Text style={type.label}>{label}</Text> : null}
       <View style={styles.chips} role="radiogroup">
         {options.map((o) => {
@@ -187,9 +213,9 @@ export function Chips<T extends string>({
 export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <View style={styles.banner} role="alert">
-      <Feather name="alert-circle" size={18} color={colors.danger} />
-      <Text style={[type.body, styles.bannerText]}>{message}</Text>
-      {onRetry ? <Button label="Réessayer" variant="ghost" onPress={onRetry} /> : null}
+      <Feather name="alert-circle" size={18} color={colors.danger} style={styles.bannerIcon} />
+      <Text style={[type.body, styles.bannerText, { color: colors.danger }]}>{message}</Text>
+      {onRetry ? <Button label="Réessayer" variant="ghost" onPress={onRetry} style={styles.retry} /> : null}
     </View>
   );
 }
@@ -202,19 +228,32 @@ export function Notice({ tone, children }: { tone: 'info' | 'warning' | 'success
   }[tone];
   return (
     <View style={[styles.notice, { backgroundColor: t.bg }]}>
-      <Feather name={t.icon} size={17} color={t.fg} style={styles.noticeIcon} />
+      <Feather name={t.icon} size={17} color={t.fg} style={styles.bannerIcon} />
       <Text style={[type.body, styles.bannerText, { color: t.fg }]}>{children}</Text>
     </View>
   );
 }
 
-export function EmptyState({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
+export function EmptyState({
+  title,
+  text,
+  action,
+  icon = 'inbox',
+}: {
+  title: string;
+  text: string;
+  action?: ReactNode;
+  icon?: IconName;
+}) {
   return (
-    <View style={styles.empty}>
-      <Text style={type.heading}>{title}</Text>
+    <Card style={styles.empty}>
+      <View style={styles.emptyIcon}>
+        <Feather name={icon} size={22} color={colors.blue} />
+      </View>
+      <Text style={[type.heading, styles.center]}>{title}</Text>
       <Text style={[type.body, styles.emptyText]}>{text}</Text>
       {action}
-    </View>
+    </Card>
   );
 }
 
@@ -234,13 +273,14 @@ export function StatusBadge({ status }: { status: Status }) {
   }[status];
   return (
     <View style={[styles.badge, { backgroundColor: t.bg }]}>
+      <View style={[styles.badgeDot, { backgroundColor: t.fg }]} />
       <Text style={[styles.badgeText, { color: t.fg }]}>{STATUS_LABELS[status]}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: colors.white },
+  fill: { flex: 1, backgroundColor: colors.page },
   scroll: { flexGrow: 1 },
   inner: {
     width: '100%',
@@ -248,79 +288,109 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     padding: space.lg,
     paddingBottom: space.xxl,
-    gap: space.xl,
+    gap: space.lg,
   },
-  section: { gap: space.md },
+  card: {
+    padding: 18,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+    boxShadow: shadow.card,
+  },
+  section: { gap: space.lg },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
+  sectionTitle: { flexShrink: 1 },
 
   button: {
-    minHeight: 46,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.md,
+    minHeight: 50,
+    paddingHorizontal: 20,
+    borderRadius: 14,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.sm,
   },
-  buttonText: { fontSize: 15, fontWeight: '600' },
+  buttonText: { fontFamily: fonts.semibold, fontSize: 15 },
   disabled: { opacity: 0.55 },
 
-  field: { gap: 6 },
-  input: {
-    ...type.body,
-    minHeight: 46,
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 54,
+    paddingHorizontal: space.lg,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
-    paddingVertical: 10,
+    borderRadius: 16,
     backgroundColor: colors.white,
+    boxShadow: shadow.card,
   },
-  multiline: { minHeight: 120, textAlignVertical: 'top' },
-  inputError: { borderColor: colors.danger },
-  error: { ...type.small, color: colors.danger },
+  searchFocused: { borderColor: colors.blue, boxShadow: '0px 0px 0px 3px rgba(65, 68, 231, 0.12)' },
+  searchInput: { ...type.body, flex: 1, minHeight: 50, outlineWidth: 0 },
+  clear: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 
+  chipsField: { gap: space.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: {
-    minHeight: 36,
-    paddingHorizontal: space.md,
+    minHeight: 38,
+    paddingHorizontal: 15,
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.white,
   },
   chipSelected: { backgroundColor: colors.blue, borderColor: colors.blue },
-  chipPressed: { backgroundColor: colors.surface },
-  chipText: { fontSize: 14, color: colors.ink },
-  chipTextSelected: { color: colors.white, fontWeight: '600' },
+  chipPressed: { backgroundColor: colors.blueSoft, borderColor: colors.blueLine },
+  chipText: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
+  chipTextSelected: { fontFamily: fonts.semibold, color: colors.white },
 
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
-    padding: space.md,
+    paddingHorizontal: 14,
+    paddingVertical: space.md,
     borderRadius: radius.md,
     backgroundColor: colors.dangerSoft,
   },
+  bannerIcon: { alignSelf: 'flex-start', marginTop: 2 },
   bannerText: { flex: 1 },
-  notice: { flexDirection: 'row', gap: space.sm, padding: space.md, borderRadius: radius.md },
-  noticeIcon: { marginTop: 2 },
+  retry: { minHeight: 36, paddingHorizontal: space.md },
+  notice: { flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingVertical: space.md, borderRadius: radius.md },
 
-  empty: {
-    paddingVertical: space.xxl,
-    paddingHorizontal: space.lg,
-    gap: space.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderStyle: 'dashed',
-    borderRadius: radius.lg,
-    alignItems: 'flex-start',
+  empty: { paddingVertical: space.xxl, paddingHorizontal: space.xl, gap: space.sm, alignItems: 'center' },
+  emptyIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.blueSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: space.xs,
   },
-  emptyText: { color: colors.muted, marginBottom: space.sm },
+  center: { textAlign: 'center' },
+  emptyText: { color: colors.text, textAlign: 'center', maxWidth: 420, marginBottom: space.sm },
   loading: { paddingVertical: space.xxl, alignItems: 'center' },
 
-  badge: { alignSelf: 'flex-start', paddingHorizontal: space.sm, paddingVertical: 3, borderRadius: radius.sm },
-  badgeText: { fontSize: 12, fontWeight: '600' },
+  badge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+  },
+  badgeDot: { width: 6, height: 6, borderRadius: 3 },
+  badgeText: { fontFamily: fonts.semibold, fontSize: 12 },
 });
