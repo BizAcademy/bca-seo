@@ -1,18 +1,18 @@
 import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button, Chips, EmptyState, ErrorBanner, Loading, Notice, Screen } from '@/components/ui';
+import { Button, Card, Chips, EmptyState, ErrorBanner, Loading, Notice, Screen, SearchBar } from '@/components/ui';
 import { api, errorMessage, query } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { contactName, entryLabel, phoneKey } from '@/lib/contact-name';
 import { loadSavedNumbers, saveContacts, SAVES_DIRECTLY, type ContactToSave } from '@/lib/contacts';
 import { confirm, notify } from '@/lib/dialogs';
-import { formatPhone } from '@/lib/format';
+import { formatPhone, initials } from '@/lib/format';
 import { KINDS } from '@/lib/kinds';
 import type { Directory, DirectoryEntry, Kind } from '@/lib/types';
-import { colors, radius, space, type } from '@/theme';
+import { colors, fonts, radius, shadow, space, type } from '@/theme';
 
 type KindFilter = Kind | 'all';
 const ALL = '__all__';
@@ -32,42 +32,51 @@ function ContactRow({
   saved,
   saving,
   onSave,
+  last,
 }: {
   entry: DirectoryEntry;
   saved: boolean;
   saving: boolean;
   onSave: () => void;
+  last: boolean;
 }) {
   const details = [entryLabel(entry), entry.district].filter(Boolean).join(' · ');
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, last && styles.rowLast]}>
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`Voir l'annonce de ${entry.fullName}`}
         onPress={() => router.push({ pathname: '/listing/[id]', params: { id: entry.listingId } })}
-        style={({ pressed }) => [styles.rowText, pressed && styles.pressed]}>
-        <Text style={styles.name}>{contactName(entry)}</Text>
-        <Text style={type.small} numberOfLines={1}>
-          {details}
-        </Text>
-        <Text style={styles.phone}>{formatPhone(entry.whatsapp)}</Text>
-      </Pressable>
-      {saved ? (
-        <View style={styles.savedTag} accessibilityLabel="Numéro déjà enregistré">
-          <Feather name="check" size={15} color={colors.greenDark} />
-          <Text style={styles.savedText}>{SAVES_DIRECTLY ? 'Enregistré' : 'Téléchargé'}</Text>
+        style={({ pressed }) => [styles.rowLink, pressed && styles.pressed]}>
+        <View style={styles.avatar} aria-hidden>
+          <Text style={styles.avatarText}>{initials(entry.fullName)}</Text>
         </View>
-      ) : (
-        <Button
-          label="Enregistrer"
-          icon="user-plus"
-          variant="secondary"
-          onPress={onSave}
-          loading={saving}
-          style={styles.rowButton}
-          accessibilityLabel={`Enregistrer ${contactName(entry)}`}
-        />
-      )}
+        <View style={styles.rowText}>
+          <Text style={styles.name}>{contactName(entry)}</Text>
+          <Text style={type.small} numberOfLines={1}>
+            {details}
+          </Text>
+          <Text style={styles.phone}>{formatPhone(entry.whatsapp)}</Text>
+        </View>
+      </Pressable>
+      <View style={styles.rowAction}>
+        {saved ? (
+          <View style={styles.savedTag} accessibilityLabel="Numéro déjà enregistré">
+            <Feather name="check" size={15} color={colors.greenDark} />
+            <Text style={styles.savedText}>{SAVES_DIRECTLY ? 'Enregistré' : 'Téléchargé'}</Text>
+          </View>
+        ) : (
+          <Button
+            label="Enregistrer"
+            icon="user-plus"
+            variant="secondary"
+            onPress={onSave}
+            loading={saving}
+            style={styles.rowButton}
+            accessibilityLabel={`Enregistrer ${contactName(entry)}`}
+          />
+        )}
+      </View>
     </View>
   );
 }
@@ -136,6 +145,7 @@ export default function ContactsScreen() {
     return (
       <Screen>
         <EmptyState
+          icon="lock"
           title="Réservé aux membres"
           text="Connectez-vous pour accéder aux numéros WhatsApp des professionnels et établissements BCA SEO."
           action={<Button label="Se connecter ou s'inscrire" onPress={() => router.push('/account')} />}
@@ -217,51 +227,46 @@ export default function ContactsScreen() {
   return (
     <Screen>
       <View style={styles.intro}>
-        <Text style={type.title}>Contacts des membres</Text>
-        <Text style={[type.body, styles.muted]}>
-          Chaque numéro est enregistré sous la forme NOM MÉTIER BCA SEO.
-        </Text>
+        <Text style={type.display}>Contacts des membres</Text>
+        <Text style={styles.lead}>Chaque numéro est enregistré sous la forme NOM MÉTIER BCA SEO.</Text>
       </View>
 
-      <TextInput
-        value={text}
-        onChangeText={setText}
-        placeholder="Nom, métier, quartier…"
-        placeholderTextColor="#8C97A5"
-        style={styles.search}
-        autoCorrect={false}
-        accessibilityLabel="Rechercher un contact"
-      />
+      <SearchBar value={text} onChangeText={setText} placeholder="Nom, métier, quartier…" label="Rechercher un contact" />
 
-      <Chips
-        label="Catégorie"
-        options={[{ value: 'all' as KindFilter, label: 'Toutes' }, ...KINDS.map((k) => ({ value: k.value as KindFilter, label: k.label }))]}
-        value={kind}
-        onChange={setKind}
-      />
-      {countryOptions.length > 1 ? (
+      <Card style={styles.filters}>
         <Chips
-          label="Pays"
-          options={countryOptions}
-          value={country}
-          onChange={(c) => {
-            setCountry(c);
-            setCity(ALL);
-          }}
+          label="Catégorie"
+          options={[
+            { value: 'all' as KindFilter, label: 'Toutes' },
+            ...KINDS.map((k) => ({ value: k.value as KindFilter, label: k.label })),
+          ]}
+          value={kind}
+          onChange={setKind}
         />
-      ) : null}
-      {cityOptions.length > 1 ? <Chips label="Ville" options={cityOptions} value={city} onChange={setCity} /> : null}
+        {countryOptions.length > 1 ? (
+          <Chips
+            label="Pays"
+            options={countryOptions}
+            value={country}
+            onChange={(c) => {
+              setCountry(c);
+              setCity(ALL);
+            }}
+          />
+        ) : null}
+        {cityOptions.length > 1 ? <Chips label="Ville" options={cityOptions} value={city} onChange={setCity} /> : null}
+      </Card>
 
       {result?.error && result.key === requestKey ? <ErrorBanner message={result.error} /> : null}
 
       {loading && !data ? (
         <Loading />
       ) : items.length === 0 ? (
-        <EmptyState title="Aucun contact" text="Aucun numéro ne correspond à ces filtres." />
+        <EmptyState icon="users" title="Aucun contact" text="Aucun numéro ne correspond à ces filtres." />
       ) : (
         <>
           <View style={styles.summary}>
-            <Text style={type.label}>
+            <Text style={styles.count}>
               {items.length} numéro{items.length > 1 ? 's' : ''}
               {data?.truncated ? ' (liste limitée, affinez les filtres)' : ''}
             </Text>
@@ -284,17 +289,21 @@ export default function ContactsScreen() {
 
           {groups.map(([place, entries]) => (
             <View key={place} style={styles.group}>
-              <Text style={styles.groupTitle}>
-                {place} <Text style={styles.groupCount}>({entries.length})</Text>
-              </Text>
+              <View style={styles.groupHead}>
+                <Feather name="map-pin" size={15} color={colors.blue} />
+                <Text style={styles.groupTitle}>
+                  {place} <Text style={styles.groupCount}>({entries.length})</Text>
+                </Text>
+              </View>
               <View style={styles.groupList}>
-                {entries.map((e) => (
+                {entries.map((e, i) => (
                   <ContactRow
                     key={e.listingId}
                     entry={e}
                     saved={saved.has(phoneKey(e.whatsapp))}
                     saving={savingKey === phoneKey(e.whatsapp)}
                     onSave={() => saveOne(e)}
+                    last={i === entries.length - 1}
                   />
                 ))}
               </View>
@@ -308,15 +317,8 @@ export default function ContactsScreen() {
 
 const styles = StyleSheet.create({
   intro: { gap: space.xs },
-  muted: { color: colors.muted },
-  search: {
-    ...type.body,
-    minHeight: 46,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
-  },
+  lead: { ...type.body, color: colors.text },
+  filters: { gap: space.lg },
   summary: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -324,32 +326,62 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: space.md,
   },
+  count: { ...type.label, color: colors.text },
   group: { gap: space.sm },
-  groupTitle: { ...type.heading, color: colors.blue },
-  groupCount: { color: colors.muted, fontWeight: '400' },
-  groupList: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, overflow: 'hidden' },
+  groupHead: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 2 },
+  groupTitle: { ...type.heading, color: colors.ink },
+  groupCount: { fontFamily: fonts.regular, color: colors.muted },
+  groupList: {
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    backgroundColor: colors.white,
+    boxShadow: shadow.card,
+  },
+  // Sur un écran étroit, le bouton passe sous le nom au lieu de l'écraser.
   row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: space.md,
+    padding: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
+  rowLast: { borderBottomWidth: 0 },
+  rowLink: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 240,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    padding: space.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-    backgroundColor: colors.white,
+    minWidth: 0,
   },
+  rowAction: { marginLeft: 'auto' },
   rowText: { flex: 1, gap: 2, minWidth: 0 },
   pressed: { opacity: 0.6 },
-  name: { ...type.body, fontWeight: '700', letterSpacing: 0.2 },
-  phone: { ...type.body, color: colors.ink, fontVariant: ['tabular-nums'] },
-  rowButton: { minHeight: 38, paddingHorizontal: space.md },
+  avatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: colors.blueSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: { fontFamily: fonts.bold, fontSize: 15, color: colors.blue },
+  name: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 21, color: colors.ink, letterSpacing: 0.2 },
+  phone: { ...type.body, color: colors.text, fontVariant: ['tabular-nums'] },
+  rowButton: { minHeight: 40, paddingHorizontal: 14 },
   savedTag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: space.sm,
+    paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: radius.sm,
+    borderRadius: radius.pill,
     backgroundColor: colors.greenSoft,
   },
-  savedText: { fontSize: 13, fontWeight: '600', color: colors.greenDark },
+  savedText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.greenDark },
 });

@@ -26,6 +26,8 @@ BCA-SEO/
 3. App web : `cd mobile` puis `npx expo start --web` (port 8081).
 4. Sur téléphone : installer **Expo Go**, lancer `npx expo start` et scanner le QR code.
    Dans `mobile/.env`, mettre `EXPO_PUBLIC_API_URL=http://<IP du PC>:4000`.
+5. Bouton « Rejoindre la communauté » (écran de connexion) : il n'apparaît que si
+   `mobile/.env` contient `EXPO_PUBLIC_COMMUNITY_URL=https://chat.whatsapp.com/...`.
 
 ## Mise en production sur le VPS Cybrancee
 

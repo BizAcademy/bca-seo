@@ -56,7 +56,7 @@ export default function MyListingsScreen() {
         setRefreshing(false);
       }}>
       <View style={styles.head}>
-        <Text style={type.title}>Mes annonces</Text>
+        <Text style={type.display}>Mes annonces</Text>
         <Button label="Nouvelle annonce" icon="plus" onPress={() => router.push('/listing/edit')} />
       </View>
 
@@ -74,6 +74,7 @@ export default function MyListingsScreen() {
         <Loading />
       ) : items && items.length === 0 ? (
         <EmptyState
+          icon="plus-circle"
           title="Aucune annonce"
           text="Présentez votre métier (CV, réalisations, expérience) ou un établissement : logement, hôtel, restaurant, piscine, école…"
           action={<Button label="Créer ma première annonce" onPress={() => router.push('/listing/edit')} />}

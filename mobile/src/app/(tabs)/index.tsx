@@ -1,13 +1,12 @@
-import Feather from '@expo/vector-icons/Feather';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { ListingCard } from '@/components/ListingCard';
-import { Chips, EmptyState, ErrorBanner, Loading } from '@/components/ui';
+import { Chips, EmptyState, ErrorBanner, Loading, SearchBar } from '@/components/ui';
 import { api, errorMessage, query } from '@/lib/api';
 import { KINDS } from '@/lib/kinds';
 import type { Kind, Listing, Page } from '@/lib/types';
-import { colors, MAX_WIDTH, radius, space, type } from '@/theme';
+import { colors, MAX_WIDTH, space, type } from '@/theme';
 
 type KindFilter = Kind | 'all';
 const KIND_OPTIONS: { value: KindFilter; label: string }[] = [
@@ -102,29 +101,20 @@ export default function SearchScreen() {
 
   const header = (
     <View style={styles.header}>
-      <Text style={type.display}>Que cherchez-vous ?</Text>
-      <View style={styles.searchBox}>
-        <Feather name="search" size={18} color={colors.muted} />
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder="Électricien, appartement Bastos, hôtel Douala…"
-          placeholderTextColor="#8C97A5"
-          style={styles.searchInput}
-          returnKeyType="search"
-          onSubmitEditing={() => setQ(text.trim())}
-          autoCorrect={false}
-          accessibilityLabel="Rechercher"
-        />
-        {text ? (
-          <Pressable onPress={() => setText('')} accessibilityLabel="Effacer la recherche" hitSlop={10}>
-            <Feather name="x" size={18} color={colors.muted} />
-          </Pressable>
-        ) : null}
+      <View style={styles.intro}>
+        <Text style={type.display}>Que cherchez-vous ?</Text>
+        <Text style={styles.lead}>Professionnels, logements, hôtels, restaurants, écoles…</Text>
       </View>
+      <SearchBar
+        value={text}
+        onChangeText={setText}
+        placeholder="Électricien, appartement Bastos, hôtel Douala…"
+        onSubmit={() => setQ(text.trim())}
+        label="Rechercher"
+      />
       <Chips options={KIND_OPTIONS} value={kind} onChange={setKind} />
       {!loading && !error && items.length > 0 ? (
-        <Text style={type.small}>
+        <Text style={styles.count}>
           {items.length}
           {hasMore ? '+' : ''} résultat{items.length > 1 ? 's' : ''}
         </Text>
@@ -148,6 +138,7 @@ export default function SearchScreen() {
           <ErrorBanner message={error} onRetry={refresh} />
         ) : (
           <EmptyState
+            icon="search"
             title="Aucun résultat"
             text={
               q
@@ -173,27 +164,19 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { flex: 1, backgroundColor: colors.white },
+  list: { flex: 1, backgroundColor: colors.page },
   content: {
     width: '100%',
     maxWidth: MAX_WIDTH,
     alignSelf: 'center',
     padding: space.lg,
+    paddingTop: space.xl,
     paddingBottom: space.xxl,
   },
-  header: { gap: space.md, marginBottom: space.lg },
-  searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    minHeight: 50,
-    paddingHorizontal: space.md,
-    borderWidth: 1.5,
-    borderColor: colors.blue,
-    borderRadius: radius.md,
-    backgroundColor: colors.white,
-  },
-  searchInput: { ...type.body, flex: 1, paddingVertical: space.sm, outlineWidth: 0 },
+  header: { gap: space.lg, marginBottom: space.lg },
+  intro: { gap: space.xs },
+  lead: { ...type.body, color: colors.text },
+  count: { ...type.label, color: colors.text },
   separator: { height: space.md },
   footer: { marginTop: space.lg },
 });

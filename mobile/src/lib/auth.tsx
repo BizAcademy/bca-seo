@@ -7,7 +7,8 @@ import type { User } from './types';
 interface AuthValue {
   user: User | null;
   ready: boolean;
-  login(email: string, password: string): Promise<void>;
+  /** remember = false : la session s'arrête à la fermeture de l'onglet ou de l'application. */
+  login(email: string, password: string, remember?: boolean): Promise<void>;
   register(fullName: string, email: string, password: string): Promise<void>;
   logout(): Promise<void>;
   setUser(user: User): void;
@@ -39,12 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string, remember = true) => {
     const res = await api<{ token: string; user: User }>('/auth/login', {
       method: 'POST',
       body: { email, password },
     });
-    await setToken(res.token);
+    await setToken(res.token, remember);
     setUser(res.user);
   }, []);
 
