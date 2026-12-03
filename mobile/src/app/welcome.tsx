@@ -1,4 +1,3 @@
-import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
@@ -20,7 +19,7 @@ import { brand, fonts } from '@/theme';
 
 const LAST = WELCOME_SLIDES.length - 1;
 
-/** Page de présentation : image, titre, texte et trois points clés. */
+/** Page de présentation : image, titre et texte. */
 function InfoPage({ slide, images }: { slide: WelcomeSlide; images: WelcomeImages | null }) {
   return (
     <>
@@ -31,18 +30,6 @@ function InfoPage({ slide, images }: { slide: WelcomeSlide; images: WelcomeImage
         </Text>
         {slide.text ? <Text style={styles.text}>{slide.text}</Text> : null}
       </View>
-      {slide.points ? (
-        <View style={styles.points}>
-          {slide.points.map((p, i) => (
-            <View key={p.text} style={[styles.point, i > 0 && styles.pointDivider]}>
-              <View style={styles.pointIcon}>
-                <Feather name={p.icon} size={16} color={brand.accent} />
-              </View>
-              <Text style={styles.pointText}>{p.text}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
     </>
   );
 }
@@ -179,36 +166,17 @@ const styles = StyleSheet.create({
   pager: { flex: 1 },
   // flexGrow : le cadre visuel prend toute la hauteur libre, sans zone vide en bas de page.
   page: { flexGrow: 1, paddingHorizontal: 22, paddingTop: 14, paddingBottom: 10, gap: 16 },
-  visual: { flexGrow: 1, flexShrink: 0, minHeight: 170, maxHeight: 400 },
+  visual: { flexGrow: 1, flexShrink: 0, minHeight: 200, maxHeight: 560 },
   visualLogin: { minHeight: 120, maxHeight: 340 },
-  copy: { gap: 6 },
+  copy: { gap: 10, paddingTop: 4 },
   title: {
     fontFamily: fonts.extrabold,
-    fontSize: 26,
-    lineHeight: 32,
+    fontSize: 28,
+    lineHeight: 34,
     color: brand.ink,
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
   },
-  text: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 23, color: brand.text },
-  points: {
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: brand.line,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 14,
-    boxShadow: '0px 6px 20px rgba(16, 24, 40, 0.05)',
-  },
-  point: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
-  pointDivider: { borderTopWidth: 1, borderTopColor: brand.line },
-  pointIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: brand.accentPale,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pointText: { flex: 1, fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, color: brand.ink },
+  text: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 25, color: brand.text },
 
   bottom: { paddingHorizontal: 22, paddingTop: 10, paddingBottom: 14, gap: 14 },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

@@ -1,7 +1,6 @@
-import type Feather from '@expo/vector-icons/Feather';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState, type ComponentProps, type ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { WelcomeImages, WelcomeKey } from '@/lib/welcome';
@@ -9,14 +8,11 @@ import { brand } from '@/theme';
 
 import { ContactsArt, LoginArt, PlacesArt, ProfilesArt, WelcomeArt } from './illustrations';
 
-type IconName = ComponentProps<typeof Feather>['name'];
-
 export interface WelcomeSlide {
   key: WelcomeKey;
   title: string;
   /** Absent sur la page de connexion : le formulaire suffit. */
   text?: string;
-  points?: { icon: IconName; text: string }[];
   /** Illustration affichée tant qu'aucune image n'a été choisie dans le panneau d'administration. */
   Art: ComponentType<{ scale?: number }>;
 }
@@ -25,45 +21,33 @@ export const WELCOME_SLIDES: WelcomeSlide[] = [
   {
     key: 'bienvenue',
     title: 'Bienvenue sur BCA SEO',
-    text: 'La plateforme qui réunit les professionnels, les établissements et leurs clients.',
-    points: [
-      { icon: 'search', text: 'Recherche par mot-clé, ville et quartier' },
-      { icon: 'shield', text: 'Annonces vérifiées avant publication' },
-      { icon: 'message-circle', text: 'Contact direct sur WhatsApp' },
-    ],
+    text:
+      'La plateforme qui rapproche les clients des professionnels et des établissements de confiance. ' +
+      'Cherche, compare et contacte en quelques secondes : chaque annonce est vérifiée par notre équipe.',
     Art: WelcomeArt,
   },
   {
     key: 'professionnels',
     title: 'Trouve ton professionnel',
-    text: 'Électricien, comptable, photographe, couturière… Compare les profils avant de contacter.',
-    points: [
-      { icon: 'award', text: 'Métier et années d’expérience' },
-      { icon: 'file-text', text: 'CV, portfolio et photos de réalisations' },
-      { icon: 'book-open', text: 'Niveau d’études, ville et quartier' },
-    ],
+    text:
+      'Électricien, comptable, couturière, photographe… Découvre son expérience, son CV et ses ' +
+      'réalisations en photos, puis échange avec lui directement sur WhatsApp.',
     Art: ProfilesArt,
   },
   {
     key: 'lieux',
     title: 'Logements, hôtels, restaurants…',
-    text: 'Appartements, hôtels, restaurants, piscines et écoles, près de chez toi.',
-    points: [
-      { icon: 'image', text: 'Photos et vidéos de chaque lieu' },
-      { icon: 'tag', text: 'Prix indicatif affiché' },
-      { icon: 'map-pin', text: 'Adresse précise : pays, ville, quartier' },
-    ],
+    text:
+      'Appartement à louer, chambre d’hôtel, restaurant, piscine ou école : visite chaque lieu en photos ' +
+      'et en vidéos, avec son prix et son adresse exacte, avant même de te déplacer.',
     Art: PlacesArt,
   },
   {
     key: 'whatsapp',
     title: 'Visibilité ciblée sur WhatsApp',
-    text: 'Publie ton profil ou ton établissement : les membres enregistrent ton numéro en un geste.',
-    points: [
-      { icon: 'user-plus', text: 'Ton numéro enregistré sous « NOM MÉTIER BCA SEO »' },
-      { icon: 'target', text: 'Trouvé par catégorie, pays et ville' },
-      { icon: 'eye', text: 'Tes statuts WhatsApp vus par plus de monde' },
-    ],
+    text:
+      'Fais-toi connaître auprès des bons clients : ton annonce apparaît dans ta catégorie, ton pays et ' +
+      'ta ville, et ton numéro s’ajoute à leurs contacts en un geste, prêt pour WhatsApp.',
     Art: ContactsArt,
   },
   { key: 'connexion', title: 'Connexion', Art: LoginArt },
