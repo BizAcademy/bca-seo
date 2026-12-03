@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { ListingCard } from '@/components/ListingCard';
 import { Button, Card, Chips, EmptyState, ErrorBanner, Loading, Screen, SearchBar } from '@/components/ui';
+import { WelcomeImagesPanel } from '@/components/WelcomeImagesPanel';
 import { api, errorMessage, query } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { confirm, notify } from '@/lib/dialogs';
@@ -11,7 +12,7 @@ import { formatPhone } from '@/lib/format';
 import type { AdminStats, Listing, Page, Status, User } from '@/lib/types';
 import { colors, fonts, radius, space, type } from '@/theme';
 
-type Tab = 'listings' | 'users';
+type Tab = 'listings' | 'users' | 'welcome';
 type StatusFilter = Status | 'all';
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: 'warning' }) {
@@ -308,12 +309,15 @@ export default function AdminScreen() {
         options={[
           { value: 'listings' as const, label: 'Annonces' },
           { value: 'users' as const, label: 'Utilisateurs' },
+          { value: 'welcome' as const, label: 'Accueil' },
         ]}
         value={tab}
         onChange={setTab}
       />
 
-      {tab === 'listings' ? <ListingsPanel version={version} /> : <UsersPanel version={version} selfId={user.id} />}
+      {tab === 'listings' ? <ListingsPanel version={version} /> : null}
+      {tab === 'users' ? <UsersPanel version={version} selfId={user.id} /> : null}
+      {tab === 'welcome' ? <WelcomeImagesPanel /> : null}
     </Screen>
   );
 }

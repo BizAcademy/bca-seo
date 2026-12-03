@@ -18,6 +18,10 @@ BCA-SEO/
   « appartement », « maison », « studio » trouvent les logements, etc.
 - Un compte suspendu ne peut plus se connecter et ses annonces sont masquées.
 - Fichiers : photos JPG/PNG/WebP (10 Mo), vidéos MP4/MOV/WebM (50 Mo), CV en PDF.
+- Pages d'accueil (avant connexion) : l'image de chacune des 5 pages se change dans
+  l'onglet Admin › Accueil. Sans image choisie, l'illustration intégrée s'affiche.
+- Après chaque mise à jour du code sur le VPS, relancer `npm run db:migrate` :
+  les nouvelles tables sont créées, les données existantes ne sont pas touchées.
 
 ## Lancer en local (Windows)
 

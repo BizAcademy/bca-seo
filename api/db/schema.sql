@@ -68,3 +68,12 @@ CREATE TABLE IF NOT EXISTS listing_media (
   KEY idx_media_listing (listing_id, position),
   CONSTRAINT fk_media_listing FOREIGN KEY (listing_id) REFERENCES listings (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Images des pages d'accueil, choisies dans le panneau d'administration.
+-- Sans ligne pour une page, l'application affiche son illustration intégrée.
+CREATE TABLE IF NOT EXISTS welcome_images (
+  slide       VARCHAR(20)  NOT NULL,
+  path        VARCHAR(255) NOT NULL,
+  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (slide)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
