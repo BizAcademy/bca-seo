@@ -1,0 +1,1 @@
+- [Préservation du projet importé](upstream-preservation.md) — garder l’authentification et MariaDB d’origine ; l’import initial ne demande que la preview.
