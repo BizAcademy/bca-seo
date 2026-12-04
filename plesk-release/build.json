@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "builtAt": "2026-12-04T00:01:40.010Z",
+  "builtAt": "2026-12-04T00:49:18.918Z",
   "publicUrl": "https://bcaseo.bizconnectacademy.com",
   "apiUrl": "https://bcaseo.bizconnectacademy.com/api",
   "runtime": "Node.js >=22; cible Plesk 26.13.1",
@@ -10,7 +10,7 @@
     "artifacts/bca-seo/api/package.json": "c64fa8249ef5205d05bd4dd861ff3aa1e1731b0bc5cb784171e049571ab79a4c",
     "artifacts/bca-seo/api/src/app.ts": "13efdabb9f7cc6c0b016486c2082cc14ef8b96ed0ff8faa454511b8a2a5e1d77",
     "artifacts/bca-seo/api/src/auth.ts": "aa422bce34d96a41d2a269bc961d0f943b4c50371543c7ed28f21dd4bc44405e",
-    "artifacts/bca-seo/api/src/config.ts": "ce0479ba0186718ece292a62ecf2c3be773e9bba91ad9bacd1a930ed1bdaa7b2",
+    "artifacts/bca-seo/api/src/config.ts": "23e69d75f9106eb407fe528e865e4e8704b597fb6ca26a0b9f2782e70bee52cd",
     "artifacts/bca-seo/api/src/db.ts": "92c590e6ed4bf237897f270b69544ade10725b8c15718b8a9b409f86cf3b20b2",
     "artifacts/bca-seo/api/src/errors.ts": "f96a9ad9967e519b7be61554b51fa1e9716d9d5baba7d713afdaa6244676bc09",
     "artifacts/bca-seo/api/src/listings.ts": "2b95b029cbba75342cf33890378b649c2117663f9cdb38f72bfe89a70cf2519c",
@@ -94,7 +94,7 @@
     "tools/plesk-inputs.mjs": "7a0387c81ca8c99bba24fb47688a919064cf1ecca451fd2fec86af1e86a5e404"
   },
   "outputs": {
-    "plesk-release/server.cjs": "57a4861530972af28d3d79bfdd6055ee403259afbf4f0b8768dffe1f444c6cbb",
+    "plesk-release/server.cjs": "da4e160b1c57a4bb00bb95ba6d9939807ae8a3cb35c1e7ae430401b980dc4ccb",
     "plesk-release/server.cjs.LEGAL.txt": "3def543e640a43fe2d0f576238ea46b07884f1970bf078c985031592a3b79740",
     "public/_expo/static/js/web/[id]-9004212f653a2a39f61812a2c0e3a663.js": "82724cafd9ac02d25c10f8fe682626b46473e047b08c85d95833acd8a80a52af",
     "public/_expo/static/js/web/__common-43317029539d22669fe8c86f11c74301.js": "5f4b2ffd18e2c4724d43c2869a34988da21475c6480f8b5895961ccbade99f04",

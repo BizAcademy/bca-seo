@@ -8,7 +8,15 @@ const path = require('node:path');
 const os = require('node:os');
 
 let root, child, origin;
+let runtimeEnv;
 const repo = path.resolve(__dirname, '..');
+const fileConfiguration = [
+  'BCA_TEST_SENTINEL=private-config',
+  'JWT_SECRET=file-only-test-fixture-not-a-real-secret-1234567890',
+  'DB_USER=file_only_test_user',
+  'DB_NAME=file_only_test_database',
+  '',
+].join('\n');
 
 before(async () => {
   // The copied application has no sources, compiler, pnpm or node_modules.
@@ -18,8 +26,8 @@ before(async () => {
   }
   await fs.mkdir(path.join(root, 'uploads'));
   await fs.writeFile(path.join(root, 'uploads', 'keep.txt'), 'persistent upload');
-  await fs.writeFile(path.join(root, '.env'), 'BCA_TEST_SENTINEL=private-config\n');
-  const env = {
+  await fs.writeFile(path.join(root, '.env'), fileConfiguration);
+  runtimeEnv = {
     PATH: process.env.PATH, NODE_ENV: 'production', PORT: '0',
     ...(process.env.LD_LIBRARY_PATH ? { LD_LIBRARY_PATH: process.env.LD_LIBRARY_PATH } : {}),
     JWT_SECRET: 'test-fixture-only-not-a-real-secret-1234567890',
@@ -27,19 +35,21 @@ before(async () => {
     DB_HOST: '127.0.0.1', DB_PORT: '9',
     PUBLIC_URL: 'https://bcaseo.bizconnectacademy.com',
     TRUST_PROXY: '1',
+    DOTENV_CONFIG_PATH: path.join(root, '.env'),
   };
   // Start from another cwd, just as a hosting process manager may do.
   child = fork('-e', [
-    `const s = require(${JSON.stringify(path.join(root, 'app.js'))}); s.on('listening', () => process.send(s.address().port));`,
-  ], { cwd: os.tmpdir(), env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
+    `const s = require(${JSON.stringify(path.join(root, 'app.js'))}); s.on('listening', () => process.send({port: s.address().port, fileSetting: process.env.BCA_TEST_SENTINEL ?? null}));`,
+  ], { cwd: os.tmpdir(), env: runtimeEnv, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
   let stderr = '';
   child.stderr.on('data', (b) => { stderr += b; });
-  const port = await new Promise((resolve, reject) => {
+  const message = await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`Startup timeout: ${stderr}`)), 15_000);
     child.once('message', (value) => { clearTimeout(timer); resolve(value); });
     child.once('exit', (code) => { clearTimeout(timer); reject(new Error(`Startup failed (${code}): ${stderr}`)); });
   });
-  origin = `http://127.0.0.1:${port}`;
+  assert.equal(message.fileSetting, null, 'The application must not load .env, even when DOTENV_CONFIG_PATH is set');
+  origin = `http://127.0.0.1:${message.port}`;
 });
 
 after(async () => {
@@ -106,8 +116,35 @@ test('configuration, sources and schema are not public', async () => {
 });
 
 test('existing uploads and environment files remain untouched', async () => {
-  assert.equal(await fs.readFile(path.join(root, '.env'), 'utf8'), 'BCA_TEST_SENTINEL=private-config\n');
+  assert.equal(await fs.readFile(path.join(root, '.env'), 'utf8'), fileConfiguration);
   assert.equal(await fs.readFile(path.join(root, 'uploads/keep.txt'), 'utf8'), 'persistent upload');
+});
+
+test('missing or empty server settings never fall back to .env', () => {
+  for (const [name, value] of [
+    ['JWT_SECRET', undefined], ['JWT_SECRET', ''],
+    ['DB_USER', undefined], ['DB_NAME', undefined],
+  ]) {
+    const env = { ...runtimeEnv };
+    if (value === undefined) delete env[name];
+    else env[name] = value;
+    const result = spawnSync(process.execPath, [path.join(root, 'app.js')], {
+      cwd: os.tmpdir(), env, encoding: 'utf8', timeout: 10_000,
+    });
+    assert.equal(result.status, 1, `${name} must fail explicitly`);
+    assert.match(result.stderr, new RegExp(`environnement serveur absente ou vide : ${name}`));
+    assert.doesNotMatch(result.stderr, /file-only-test-fixture|test-fixture-only-not-a-real-secret/);
+  }
+});
+
+test('a short server signing key fails without exposing its value', () => {
+  const result = spawnSync(process.execPath, [path.join(root, 'app.js')], {
+    cwd: os.tmpdir(), env: { ...runtimeEnv, JWT_SECRET: 'short-test-fixture' },
+    encoding: 'utf8', timeout: 10_000,
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /JWT_SECRET doit contenir au moins 32 caractères/);
+  assert.doesNotMatch(result.stderr, /short-test-fixture/);
 });
 
 test('missing precompiled files fail explicitly instead of building on Plesk', async () => {

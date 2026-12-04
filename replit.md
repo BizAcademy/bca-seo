@@ -6,6 +6,9 @@
   `bcaseo.bizconnectacademy.com`, Node.js 26.13.1 ; pas Replit Core.
 - La base reste MariaDB chez Cybrancee. Les secrets sont déjà configurés sur
   le serveur ; ne pas les remplacer ni les ajouter à Git.
+- L’utilisateur exige que les secrets proviennent exclusivement de l’environnement
+  serveur. Ne pas charger de fichier `.env`, proposer d’y stocker les secrets,
+  ni générer automatiquement une clé de remplacement.
 - Lire `PLESK.md` avant tout changement de livraison. Le site et l’API doivent être
   compilés avec `pnpm release:plesk` **avant** le commit et le push. Versionner
   ensemble `app.js`, `public/` et `plesk-release/`. Plesk ne doit pas compiler.

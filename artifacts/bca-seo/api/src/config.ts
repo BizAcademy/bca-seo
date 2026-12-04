@@ -1,10 +1,14 @@
-import 'dotenv/config';
 import path from 'node:path';
 
+// Server-managed environment only. Never load secrets from a file or generate
+// a fallback signing key: a missing setting must fail explicitly.
 function required(name: string): string {
   const value = process.env[name];
   if (!value) {
-    throw new Error(`Variable d'environnement manquante : ${name} (voir api/.env.example)`);
+    throw new Error(
+      `Variable d'environnement serveur absente ou vide : ${name}. ` +
+      `La définir dans l'environnement Node.js de Plesk puis redémarrer l'application.`,
+    );
   }
   return value;
 }

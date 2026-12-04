@@ -85,8 +85,21 @@ Sans accès au panneau et à la base de production, ces derniers points restent
 
 - Ne pas modifier ni écraser les secrets existants : `DB_HOST`, `DB_PORT`,
   `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, etc.
-- L’API conserve `dotenv` : un `.env` serveur à la racine est utilisable,
-  mais doit rester hors Git. Les variables du processus Plesk ont priorité.
+- L’API lit les secrets exclusivement dans `process.env`, transmis par Plesk.
+  Aucun fichier `.env` n’est chargé, même si `DOTENV_CONFIG_PATH` est renseigné.
+  Aucune clé de remplacement n’est générée. Ne pas stocker les secrets dans un
+  fichier du projet, même ignoré par Git.
+- Dans **Node.js → Environment**, définir les variables personnalisées pour
+  cette application, enregistrer les modifications du panneau, puis redémarrer
+  l’application. Une commande qui affiche une clé aléatoire ne l’enregistre pas.
+  `JWT_SECRET` doit contenir au moins 32 caractères et rester identique entre
+  les déploiements. Ne jamais transmettre sa valeur dans les captures ou journaux.
+- Si une variable reste signalée absente ou vide après son enregistrement,
+  le processus Node.js ne la reçoit pas correctement : vérifier les réglages de
+  cette application dans Plesk et la date du dernier journal après redémarrage.
+  Ne pas contourner ce problème avec un `.env`, un secret dans le code ou un build.
+  Si nécessaire, demander à l’administrateur Plesk de vérifier la transmission
+  des variables personnalisées à Passenger, sans divulguer leurs valeurs.
 - `PUBLIC_URL` doit désigner l’adresse publique servant les médias, ici
   `https://bcaseo.bizconnectacademy.com` si aucune adresse distincte n’est utilisée.
 - Derrière le proxy Plesk, conserver/configurer `TRUST_PROXY=1` selon la chaîne
