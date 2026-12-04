@@ -62,3 +62,26 @@ Thumbs.db
 uploads/
 /generated-artifacts/
 # public/ and plesk-release/ are intentionally versioned: Plesk never builds.
+# Additional protections preserved from the original GitHub repository.
+web-build/
+*.pem
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+
+# Fichiers envoyés par les utilisateurs (photos, vidéos, CV)
+api/uploads/
+
+# Données de test locales
+api/TESTS-LOCAUX.md
+
+# Réglages locaux de l'éditeur / de Claude
+.claude/
+.vscode/
+
+# Ancienne démo sans rapport avec BCA SEO
+_demo-carnet-depenses/
+
+npm-debug.*
+*.log

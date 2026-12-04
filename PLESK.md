@@ -45,10 +45,9 @@ git commit -m "Préparer la version BCA SEO pour Plesk"
 git push origin HEAD:main
 ```
 
-Important : ce workspace a été importé par archive. `origin` n’y est pas encore
-configuré. Ne pas forcer le push et ne pas remplacer l’historique GitHub.
-Synchroniser d’abord le dépôt avec un clone GitHub à jour, puis appliquer
-ces changements et pousser une branche/PR si les historiques sont différents.
+Avant un push, vérifier que `origin` pointe vers `BizAcademy/bca-seo` et récupérer
+les changements distants. Ne pas forcer le push et ne pas remplacer l’historique
+GitHub. Si la branche distante a avancé, intégrer ses changements avant l’envoi.
 Le build ne doit contenir ni `.env`, ni secrets, ni les fichiers des utilisateurs.
 
 `pnpm release:plesk` vérifie les types du mobile et de l’API, exporte Expo web
