@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "builtAt": "2026-12-04T01:27:19.958Z",
+  "builtAt": "2026-12-04T01:43:56.319Z",
   "publicUrl": "https://bcaseo.bizconnectacademy.com",
   "apiUrl": "https://bcaseo.bizconnectacademy.com/api",
   "runtime": "Node.js >=22; cible Plesk 26.13.1",
@@ -68,7 +68,7 @@
     "artifacts/bca-seo/src/components/LoginForm.tsx": "58a2a43775b35c5ca8cabc90a2cc749764cf641b4e78b29f0bffc076d85d9dde",
     "artifacts/bca-seo/src/components/MediaGallery.tsx": "8926bc33c9675831e72470805b8356e78674a2a39e750d3174becd78aafd0ae9",
     "artifacts/bca-seo/src/components/WelcomeImagesPanel.tsx": "100365443aa7b4311d1c09e9e7f093447590dc4f50a163703844513e9c88bd2d",
-    "artifacts/bca-seo/src/components/auth-ui.tsx": "08cd9196b5f98624d5dd83b17da726fd0967937b53dbcbbd7ef02ee086165208",
+    "artifacts/bca-seo/src/components/auth-ui.tsx": "db0616585eed4981929b65602db95c7fa5d31d6dd1bd725196414cc4cc643212",
     "artifacts/bca-seo/src/components/illustrations.tsx": "93aba6c9d89775ddcd8811f80b1186868b78d7613845b6c417928d7d77a268ff",
     "artifacts/bca-seo/src/components/ui.tsx": "ed1704f0a39eeb972b123b2beb041639f3811090366e8f2a35acf3757abe7890",
     "artifacts/bca-seo/src/components/welcome-slides.tsx": "3d881b81d1f05367de642fcf6d6e5e5adb8cda4f10a6f4fa429dc037cd84de92",
@@ -98,7 +98,7 @@
     "plesk-release/server.cjs": "cc3fe2150139ac813f195e77fbe7614c2ac0c8e8b11d1fd0aa134db43f912784",
     "plesk-release/server.cjs.LEGAL.txt": "3def543e640a43fe2d0f576238ea46b07884f1970bf078c985031592a3b79740",
     "public/_expo/static/js/web/[id]-9004212f653a2a39f61812a2c0e3a663.js": "82724cafd9ac02d25c10f8fe682626b46473e047b08c85d95833acd8a80a52af",
-    "public/_expo/static/js/web/__common-43317029539d22669fe8c86f11c74301.js": "5f4b2ffd18e2c4724d43c2869a34988da21475c6480f8b5895961ccbade99f04",
+    "public/_expo/static/js/web/__common-c422b23538aa60e6f683a71ba629600a.js": "3b85983c534dfe602f0a74960d374a4cc0d2984653a7b0592600f279645eafc7",
     "public/_expo/static/js/web/__expo-metro-runtime-bb21d83bfcba176144b133f9db5631d8.js": "ae837200601452318d5dabbc5b7ac29d3aba21da113d8a33c54eb18dde2fa800",
     "public/_expo/static/js/web/_layout-648d1e58049dba683ad2d1c8b4938187.js": "3d80f60ca89f3bec41cb77528ff9f0736354c1bb9001a79e2caa392019cada1c",
     "public/_expo/static/js/web/_layout-a29bb7f088760e3b9553b1fb4747d5e4.js": "a5295b6a63cb1a53154a18b5d89a9e46e53f33e98378333cd430cfaa98aff02a",
@@ -142,7 +142,7 @@
     "public/assets/f240e6128c31a75aa3f456ea1ff3b0fd.ttf": "f240e6128c31a75aa3f456ea1ff3b0fda382176681788ae3d244d08e3fa7d6cd",
     "public/assets/f24945365147c9e783e91d8649959b59.ttf": "f24945365147c9e783e91d8649959b59be6b00c9ee4ecd2f6b33afbb2dd871fe",
     "public/favicon.ico": "8184b2ca6c201c87bade03c6d01497e4cd1a416046ca8a48db0ae3c3c758fc8c",
-    "public/index.html": "e53edba2f1cf050241519887d58d12e3173e91065883a9a3801d334669ac1325",
+    "public/index.html": "b77165e6729ff0c474f76715a6b11d854b704edc046a30e121206d2e774193da",
     "public/metadata.json": "aa5f19cc84d41c0f8c70ececb2bc82e863227ea1e121632aca879eb616056991"
   }
 }

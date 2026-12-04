@@ -207,6 +207,7 @@ export function AuthField({
         <TextInput
           placeholderTextColor={brand.placeholder}
           secureTextEntry={secure && !visible}
+          underlineColorAndroid="transparent"
           aria-invalid={!!error}
           {...input}
           onFocus={(e) => {
@@ -217,7 +218,12 @@ export function AuthField({
             setFocused(false);
             input.onBlur?.(e);
           }}
-          style={[styles.input, input.multiline && styles.inputMultiline, style]}
+          style={[
+            styles.input,
+            input.multiline && styles.inputMultiline,
+            style,
+            Platform.OS === 'web' && styles.webInput,
+          ]}
         />
         {secure ? (
           <Pressable
@@ -377,6 +383,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: brand.ink,
     outlineWidth: 0,
+  },
+  // The rounded parent supplies the border and accessible focus indicator.
+  // Suppress the browser's separate square border/outline on the inner input.
+  webInput: {
+    borderWidth: 0,
+    borderRadius: 0,
+    outlineStyle: 'solid',
+    outlineWidth: 0,
+    backgroundColor: 'transparent',
+    boxShadow: 'none',
   },
   inputMultiline: { minHeight: 130, paddingVertical: 12, lineHeight: 22, textAlignVertical: 'top' },
   eye: { paddingLeft: 10, paddingVertical: 8 },
