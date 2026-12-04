@@ -10,5 +10,8 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "tsx": "catalog:"
+  },
+  "optionalDependencies": {
+    "node-linux-x64": "26.13.1"
   }
 }

@@ -12,5 +12,6 @@ précisé qu’il donnerait les nouvelles fonctionnalités plus tard.
 
 **How to apply:** lors d’une évolution, partir du code importé et demander un
 accord explicite avant toute migration de stockage ou remplacement de
-l’authentification. Une preview de connexion seule ne signifie pas que l’API
-MariaDB est connectée.
+l’authentification. Une preview seule ne signifie pas que l’API MariaDB est
+connectée. Les consignes de production Plesk et de livraison précompilée sont
+dans `replit.md` et `PLESK.md`, pas dans la configuration de preview.

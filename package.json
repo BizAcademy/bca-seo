@@ -3,6 +3,11 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
+    "start": "node app.js",
+    "build:plesk": "node tools/build-plesk.mjs",
+    "check:plesk": "node tools/check-plesk.mjs",
+    "test:plesk": "node --test tools/plesk.test.cjs",
+    "release:plesk": "pnpm build:plesk && pnpm test:plesk && pnpm check:plesk",
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
@@ -14,6 +19,7 @@
     "@replit/connectors-sdk": "^0.7.0"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "prettier": "^3.9.10",
     "typescript": "~5.9.3"
   }

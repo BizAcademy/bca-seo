@@ -1,0 +1,17 @@
+name: Verify precompiled Plesk release
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.13.1'
+      # Deliberately no install or build: the committed release must stand alone.
+      - run: node tools/check-plesk.mjs
+      - run: node --test tools/plesk.test.cjs

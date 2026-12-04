@@ -1,45 +1,31 @@
-# [Project name]
+# BCA SEO
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+## Production et livraison
 
-## Run & Operate
+- L’hébergement de production cible est Plesk, domaine
+  `bcaseo.bizconnectacademy.com`, Node.js 26.13.1 ; pas Replit Core.
+- La base reste MariaDB chez Cybrancee. Les secrets sont déjà configurés sur
+  le serveur ; ne pas les remplacer ni les ajouter à Git.
+- Lire `PLESK.md` avant tout changement de livraison. Le site et l’API doivent être
+  compilés avec `pnpm release:plesk` **avant** le commit et le push. Versionner
+  ensemble `app.js`, `public/` et `plesk-release/`. Plesk ne doit pas compiler.
+- Sur le serveur : récupération GitHub, Deploy Now, Restart App.
+- À chaque tâche nécessitant du SQL, fournir systématiquement les requêtes
+  exactes à l’utilisateur sans attendre qu’il les demande. Ne pas les exécuter
+  automatiquement en production.
+- Fournir après les modifications la commande Shell de push GitHub ; ne jamais
+  utiliser un push forcé pour résoudre la différence avec le dépôt importé.
+- Ne pas annoncer que le site est en ligne tant que le déploiement et ses
+  fonctions n’ont pas été vérifiés. La preview Replit n’est pas la production.
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+## Développement et structure
 
-## Stack
-
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
-
-## Where things live
-
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
-
-## Architecture decisions
-
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
-
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
-
-## Gotchas
-
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Application Expo conservée dans `artifacts/bca-seo`, avec sa preview native et web.
+- API d’origine Express + MariaDB dans `artifacts/bca-seo/api`.
+- L’API générique `artifacts/api-server` et `lib/db` sont des éléments de
+  scaffolding Replit, pas le backend ni la base de production BCA SEO.
+- Ne pas migrer BCA SEO vers PostgreSQL ou remplacer son authentification.
+- Préparation : `pnpm release:plesk`.
+- Vérification sans compilation : `pnpm check:plesk`.
+- Démarrage de la version précompilée : `node app.js`.
+- Pour la preview Expo, utiliser le workflow existant `artifacts/bca-seo: expo`.

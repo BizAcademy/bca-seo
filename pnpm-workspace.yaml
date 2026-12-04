@@ -51,6 +51,7 @@ minimumReleaseAgeExclude:
 
 packages:
   - artifacts/*
+  - artifacts/bca-seo/api
   - lib/*
   - lib/integrations/*
   - scripts
