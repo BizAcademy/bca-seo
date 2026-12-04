@@ -1,7 +1,9 @@
 import Feather from '@expo/vector-icons/Feather';
+import { router, useSegments } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
+import { useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Wordmark } from '@/components/auth-ui';
@@ -19,7 +21,18 @@ function tabIcon(name: IconName) {
 export default function TabsLayout() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+  const segments = useSegments();
+  const activeScreen = segments[segments.length - 1];
   const insets = useSafeAreaInsets();
+
+  // Hide direct/deep links into the consumer workspace for administrators.
+  const blockedForAdmin = isAdmin && activeScreen !== 'admin';
+  const blockedForUser = !isAdmin && activeScreen === 'admin';
+  useEffect(() => {
+    if (blockedForAdmin) router.replace('/admin');
+    else if (blockedForUser) router.replace('/');
+  }, [blockedForAdmin, blockedForUser]);
+  if (blockedForAdmin || blockedForUser) return null;
 
   return (
     <Tabs
@@ -45,6 +58,7 @@ export default function TabsLayout() {
         options={{
           title: 'Rechercher',
           headerTitle: () => <Wordmark />,
+          href: isAdmin ? null : undefined,
           tabBarIcon: tabIcon('search'),
         }}
       />
@@ -52,6 +66,7 @@ export default function TabsLayout() {
         name="contacts"
         options={{
           title: 'Contacts',
+          href: isAdmin ? null : undefined,
           tabBarIcon: tabIcon('users'),
         }}
       />
@@ -60,6 +75,7 @@ export default function TabsLayout() {
         options={{
           title: 'Mes annonces',
           tabBarLabel: 'Annonces',
+          href: isAdmin ? null : undefined,
           tabBarIcon: tabIcon('layers'),
         }}
       />
@@ -67,6 +83,7 @@ export default function TabsLayout() {
         name="account"
         options={{
           title: 'Compte',
+          href: isAdmin ? null : undefined,
           tabBarIcon: tabIcon('user'),
         }}
       />

@@ -262,7 +262,7 @@ function UsersPanel({ version, selfId }: { version: number; selfId: string }) {
 }
 
 export default function AdminScreen() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [tab, setTab] = useState<Tab>('listings');
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -293,7 +293,10 @@ export default function AdminScreen() {
 
   return (
     <Screen>
-      <Text style={type.display}>Tableau de bord</Text>
+      <View style={styles.heading}>
+        <Text style={[type.display, styles.headingTitle]}>Tableau de bord</Text>
+        <Button label="Se déconnecter" variant="secondary" icon="log-out" onPress={logout} />
+      </View>
       {error ? <ErrorBanner message={error} /> : null}
       {stats ? (
         <View style={styles.stats}>
@@ -323,6 +326,8 @@ export default function AdminScreen() {
 }
 
 const styles = StyleSheet.create({
+  heading: { gap: space.sm, alignItems: 'flex-start' },
+  headingTitle: { flexShrink: 1 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   stat: { flexGrow: 1, flexBasis: 96, paddingHorizontal: 14, paddingVertical: 14, gap: 2 },
   statValue: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, color: colors.blue },

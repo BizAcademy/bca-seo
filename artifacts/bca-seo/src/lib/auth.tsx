@@ -8,7 +8,7 @@ interface AuthValue {
   user: User | null;
   ready: boolean;
   /** remember = false : la session s'arrête à la fermeture de l'onglet ou de l'application. */
-  login(email: string, password: string, remember?: boolean): Promise<void>;
+  login(email: string, password: string, remember?: boolean): Promise<User>;
   register(fullName: string, email: string, password: string): Promise<void>;
   logout(): Promise<void>;
   setUser(user: User): void;
@@ -47,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     await setToken(res.token, remember);
     setUser(res.user);
+    return res.user;
   }, []);
 
   const register = useCallback(async (fullName: string, email: string, password: string) => {

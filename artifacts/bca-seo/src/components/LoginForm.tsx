@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { router } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 
 import { ApiError, errorMessage } from '@/lib/api';
@@ -31,8 +32,9 @@ export function LoginForm({ onRegister }: { onRegister: () => void }) {
     if (!validate()) return;
     setBusy(true);
     try {
-      await login(email.trim(), password, remember);
-      // Une fois connecté, la navigation bascule d'elle-même vers l'application.
+      const user = await login(email.trim(), password, remember);
+      if (user.role === 'admin') router.replace('/admin');
+      // Les utilisateurs ordinaires conservent le parcours d'accueil existant.
     } catch (err) {
       if (err instanceof ApiError && err.field) setErrors({ [err.field]: err.message });
       else setError(errorMessage(err));
