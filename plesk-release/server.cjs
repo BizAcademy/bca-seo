@@ -63069,11 +63069,49 @@ var import_express6 = __toESM(require_express2(), 1);
 
 // artifacts/bca-seo/api/src/config.ts
 var import_node_path = __toESM(require("node:path"), 1);
+
+// artifacts/bca-seo/api/src/environment-diagnostic.ts
+var expectedNames = [
+  "JWT_SECRET",
+  "DB_USER",
+  "DB_NAME",
+  "DB_HOST",
+  "DB_PORT",
+  "DB_PASSWORD"
+];
+function normalizeName(name) {
+  return name.replace(/[\s\p{Cf}]/gu, "").toUpperCase();
+}
+function visibleName(name) {
+  return Array.from(name, (character) => {
+    const point = character.codePointAt(0);
+    return point >= 33 && point <= 126 ? character : `\\u{${point.toString(16)}}`;
+  }).join("");
+}
+function environmentDiagnostic(env = process.env) {
+  const actualNames = Object.keys(env);
+  const variables = Object.fromEntries(expectedNames.map((name) => {
+    const value = env[name];
+    const state = value === void 0 ? "absente" : value === "" ? "vide" : value.trim() === "" ? "espaces_uniquement" : "presente";
+    return [name, state];
+  }));
+  const similarNames = Object.fromEntries(expectedNames.flatMap((expected) => {
+    const matches = actualNames.filter((name) => name !== expected && normalizeName(name) === expected).slice(0, 10).map(visibleName);
+    return matches.length ? [[expected, matches]] : [];
+  }));
+  return `[BCA_ENV_DIAGNOSTIC] ${JSON.stringify({
+    variables,
+    noms_similaires: similarNames
+  })}`;
+}
+
+// artifacts/bca-seo/api/src/config.ts
 function required(name) {
   const value = process.env[name];
   if (!value) {
     throw new Error(
-      `Variable d'environnement serveur absente ou vide : ${name}. La d\xE9finir dans l'environnement Node.js de Plesk puis red\xE9marrer l'application.`
+      `Variable d'environnement serveur absente ou vide : ${name}. La d\xE9finir dans l'environnement Node.js de Plesk puis red\xE9marrer l'application.
+` + environmentDiagnostic()
     );
   }
   return value;

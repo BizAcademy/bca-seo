@@ -100,6 +100,15 @@ Sans accès au panneau et à la base de production, ces derniers points restent
   Ne pas contourner ce problème avec un `.env`, un secret dans le code ou un build.
   Si nécessaire, demander à l’administrateur Plesk de vérifier la transmission
   des variables personnalisées à Passenger, sans divulguer leurs valeurs.
+- En cas de variable obligatoire absente, le journal contient une ligne
+  `[BCA_ENV_DIAGNOSTIC]` produite par le processus web lui-même. Elle indique
+  uniquement `presente`, `absente`, `vide` ou `espaces_uniquement` pour les six
+  paramètres attendus. Les noms ressemblants sont signalés avec les espaces et
+  caractères invisibles échappés, sans les accepter automatiquement.
+  Aucune valeur ni longueur de secret n’est affichée. Ce diagnostic n’est pas
+  une route publique et ne change aucune variable. Le lanceur « Run Node.js
+  commands » peut avoir un environnement différent : son résultat seul ne
+  permet pas de conclure sur celui de Passenger.
 - `PUBLIC_URL` doit désigner l’adresse publique servant les médias, ici
   `https://bcaseo.bizconnectacademy.com` si aucune adresse distincte n’est utilisée.
 - Derrière le proxy Plesk, conserver/configurer `TRUST_PROXY=1` selon la chaîne

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { environmentDiagnostic } from './environment-diagnostic.js';
 
 // Server-managed environment only. Never load secrets from a file or generate
 // a fallback signing key: a missing setting must fail explicitly.
@@ -7,7 +8,8 @@ function required(name: string): string {
   if (!value) {
     throw new Error(
       `Variable d'environnement serveur absente ou vide : ${name}. ` +
-      `La définir dans l'environnement Node.js de Plesk puis redémarrer l'application.`,
+      `La définir dans l'environnement Node.js de Plesk puis redémarrer l'application.\n` +
+      environmentDiagnostic(),
     );
   }
   return value;

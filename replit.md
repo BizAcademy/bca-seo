@@ -13,6 +13,11 @@
   compilés avec `pnpm release:plesk` **avant** le commit et le push. Versionner
   ensemble `app.js`, `public/` et `plesk-release/`. Plesk ne doit pas compiler.
 - Sur le serveur : récupération GitHub, Deploy Now, Restart App.
+- L’utilisateur n’a pas de terminal SSH disponible dans Plesk. Pour ses commandes
+  serveur, utiliser l’onglet « Run Node.js commands » ; son champ préfixe déjà `pnpm`.
+- Ne pas déduire l’environnement de Passenger de celui du lanceur de commandes :
+  leurs variables peuvent différer. Diagnostiquer le processus web sans afficher
+  les valeurs des secrets.
 - À chaque tâche nécessitant du SQL, fournir systématiquement les requêtes
   exactes à l’utilisateur sans attendre qu’il les demande. Ne pas les exécuter
   automatiquement en production.

@@ -133,8 +133,43 @@ test('missing or empty server settings never fall back to .env', () => {
     });
     assert.equal(result.status, 1, `${name} must fail explicitly`);
     assert.match(result.stderr, new RegExp(`environnement serveur absente ou vide : ${name}`));
+    const line = result.stderr.split('\n').find((s) => s.startsWith('[BCA_ENV_DIAGNOSTIC] '));
+    assert.ok(line, 'A missing variable must include a value-free runtime diagnostic');
+    const diagnostic = JSON.parse(line.slice('[BCA_ENV_DIAGNOSTIC] '.length));
+    assert.equal(diagnostic.variables[name], value === '' ? 'vide' : 'absente');
+    for (const configured of Object.values(env)) {
+      if (typeof configured === 'string' && configured.length > 20) {
+        assert.ok(!line.includes(configured), 'The diagnostic must never include environment values');
+      }
+    }
     assert.doesNotMatch(result.stderr, /file-only-test-fixture|test-fixture-only-not-a-real-secret/);
   }
+});
+
+test('runtime diagnostic reports hidden characters without accepting aliases or leaking values', () => {
+  const env = {
+    ...runtimeEnv,
+    'DB_USER\u200b': 'private-alias-value-never-display-1234567890',
+    'DB_USER ': 'another-private-alias-value-never-display',
+    DB_PASSWORD: 'private-password-fixture-never-display-1234567890',
+    DB_HOST: '',
+    DB_PORT: '   ',
+  };
+  delete env.DB_USER;
+  const result = spawnSync(process.execPath, [path.join(root, 'app.js')], {
+    cwd: os.tmpdir(), env, encoding: 'utf8', timeout: 10_000,
+  });
+  assert.equal(result.status, 1, 'Similar variable names must not bypass strict validation');
+  const line = result.stderr.split('\n').find((s) => s.startsWith('[BCA_ENV_DIAGNOSTIC] '));
+  assert.ok(line);
+  const diagnostic = JSON.parse(line.slice('[BCA_ENV_DIAGNOSTIC] '.length));
+  assert.equal(diagnostic.variables.DB_USER, 'absente');
+  assert.equal(diagnostic.variables.JWT_SECRET, 'presente');
+  assert.equal(diagnostic.variables.DB_PASSWORD, 'presente');
+  assert.equal(diagnostic.variables.DB_HOST, 'vide');
+  assert.equal(diagnostic.variables.DB_PORT, 'espaces_uniquement');
+  assert.deepEqual(diagnostic.noms_similaires.DB_USER, ['DB_USER\\u{200b}', 'DB_USER\\u{20}']);
+  assert.doesNotMatch(result.stderr, /private-alias-value|private-password-fixture|another-private-alias-value/);
 });
 
 test('a short server signing key fails without exposing its value', () => {
