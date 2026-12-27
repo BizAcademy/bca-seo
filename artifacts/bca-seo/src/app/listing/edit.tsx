@@ -11,6 +11,7 @@ import { api, ApiError, errorMessage, fileForm } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { confirm, notify } from '@/lib/dialogs';
 import { parseNumber } from '@/lib/format';
+import { mediaUrl } from '@/lib/media';
 import { pickedFromAsset } from '@/lib/pick';
 import { EDUCATION_LEVELS, KINDS } from '@/lib/kinds';
 import type { Kind, Listing } from '@/lib/types';
@@ -423,7 +424,7 @@ export default function EditListingScreen() {
                   {listing.media.map((m) => (
                     <View key={m.id} style={styles.thumbWrap}>
                       {m.type === 'image' ? (
-                        <Image source={{ uri: m.url }} style={styles.thumb} contentFit="cover" />
+                        <Image source={{ uri: mediaUrl(m.url) }} style={styles.thumb} contentFit="cover" />
                       ) : (
                         <View style={[styles.thumb, styles.videoThumb]}>
                           <Feather name="film" size={24} color={colors.white} />
@@ -455,7 +456,7 @@ export default function EditListingScreen() {
                   />
                 }>
                 {listing.cvUrl ? (
-                  <Pressable onPress={() => void Linking.openURL(listing.cvUrl!)} accessibilityRole="link">
+                  <Pressable onPress={() => void Linking.openURL(mediaUrl(listing.cvUrl!))} accessibilityRole="link">
                     <Text style={styles.link}>Voir le CV actuel</Text>
                   </Pressable>
                 ) : (

@@ -1,8 +1,10 @@
+import Feather from '@expo/vector-icons/Feather';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { mediaUrl } from '@/lib/media';
 import type { Media } from '@/lib/types';
 import { colors, fonts, radius, space } from '@/theme';
 
@@ -14,6 +16,29 @@ function VideoItem({ url, width }: { url: string; width: number }) {
       style={[styles.item, { width }]}
       nativeControls
       contentFit="contain"
+    />
+  );
+}
+
+/** Une photo illisible (fichier absent, réseau coupé) est signalée, au lieu d'un cadre vide. */
+function PhotoItem({ url, width }: { url: string; width: number }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <View style={[styles.item, styles.photo, styles.missing, { width }]}>
+        <Feather name="image" size={30} color={colors.placeholder} />
+        <Text style={styles.missingText}>Photo indisponible</Text>
+      </View>
+    );
+  }
+  return (
+    <Image
+      source={{ uri: url }}
+      style={[styles.item, styles.photo, { width }]}
+      contentFit="cover"
+      transition={150}
+      onError={() => setFailed(true)}
+      accessibilityLabel="Photo de l'annonce"
     />
   );
 }
@@ -37,16 +62,9 @@ export function MediaGallery({ media }: { media: Media[] }) {
           scrollEventThrottle={100}>
           {media.map((m) =>
             m.type === 'video' ? (
-              <VideoItem key={m.id} url={m.url} width={width} />
+              <VideoItem key={m.id} url={mediaUrl(m.url)} width={width} />
             ) : (
-              <Image
-                key={m.id}
-                source={{ uri: m.url }}
-                style={[styles.item, { width }]}
-                contentFit="cover"
-                transition={150}
-                accessibilityLabel="Photo de l'annonce"
-              />
+              <PhotoItem key={m.id} url={mediaUrl(m.url)} width={width} />
             ),
           )}
         </ScrollView>
@@ -63,8 +81,12 @@ export function MediaGallery({ media }: { media: Media[] }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.ink },
+  wrap: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surface },
+  // Fond sombre pour les vidéos seulement ; les photos ont un fond clair pendant le chargement.
   item: { aspectRatio: 4 / 3, backgroundColor: colors.ink },
+  photo: { backgroundColor: colors.surface },
+  missing: { alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  missingText: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
   counter: {
     position: 'absolute',
     right: space.md,

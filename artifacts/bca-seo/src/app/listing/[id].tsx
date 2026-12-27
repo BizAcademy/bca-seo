@@ -11,6 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { confirm, notify } from '@/lib/dialogs';
 import { formatPhone, formatPlace, formatPrice, whatsappLink, years } from '@/lib/format';
 import { kindInfo } from '@/lib/kinds';
+import { mediaUrl } from '@/lib/media';
 import type { Listing, Status } from '@/lib/types';
 import { colors, fonts, space, type } from '@/theme';
 
@@ -241,7 +242,7 @@ export default function ListingScreen() {
               <InfoRow key={row.label} {...row} last={i === info.length - 1} />
             ))}
           </View>
-          {listing.cvUrl ? <LinkRow label="Voir le CV (PDF)" url={listing.cvUrl} /> : null}
+          {listing.cvUrl ? <LinkRow label="Voir le CV (PDF)" url={mediaUrl(listing.cvUrl)} /> : null}
           {listing.portfolioUrl ? <LinkRow label="Voir le portfolio" url={listing.portfolioUrl} /> : null}
         </Section>
 

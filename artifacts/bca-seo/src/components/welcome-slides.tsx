@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ComponentType } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { mediaUrl } from '@/lib/media';
 import type { WelcomeImages, WelcomeKey } from '@/lib/welcome';
 import { brand } from '@/theme';
 
@@ -94,7 +95,7 @@ export function SlideVisual({
         style={StyleSheet.absoluteFill}
       />
       {uri ? (
-        <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
+        <Image source={{ uri: mediaUrl(uri) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
       ) : images && box ? (
         <Art scale={artScale(box.width, box.height)} />
       ) : null}

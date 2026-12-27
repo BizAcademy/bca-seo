@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatPlace, formatPrice, years } from '@/lib/format';
 import { kindInfo } from '@/lib/kinds';
+import { mediaUrl } from '@/lib/media';
 import type { Listing } from '@/lib/types';
 import { colors, fonts, radius, shadow, space, type } from '@/theme';
 
@@ -30,7 +31,7 @@ export function ListingCard({ listing, showStatus = false }: { listing: Listing;
         (pressed || hovered) && styles.pressed,
       ]}>
       {listing.coverUrl ? (
-        <Image source={{ uri: listing.coverUrl }} style={styles.cover} contentFit="cover" transition={150} />
+        <Image source={{ uri: mediaUrl(listing.coverUrl) }} style={styles.cover} contentFit="cover" transition={150} />
       ) : (
         <View style={[styles.cover, styles.placeholder]}>
           <Feather name={kind.icon} size={26} color={colors.blue} />
