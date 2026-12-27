@@ -207,12 +207,15 @@ export default function ListingScreen() {
               <Notice tone="warning">Motif du refus : {listing.rejectReason}</Notice>
             ) : null}
             <View style={styles.actions}>
-              <Button
-                label="Modifier"
-                variant="secondary"
-                icon="edit-2"
-                onPress={() => router.push({ pathname: '/listing/edit', params: { id: listing.id } })}
-              />
+              {/* L'éditeur est réservé aux annonceurs (voir la navigation racine). */}
+              {isAdmin ? null : (
+                <Button
+                  label="Modifier"
+                  variant="secondary"
+                  icon="edit-2"
+                  onPress={() => router.push({ pathname: '/listing/edit', params: { id: listing.id } })}
+                />
+              )}
               <Button label="Supprimer" variant="danger" icon="trash-2" loading={deleting} onPress={remove} />
             </View>
           </Card>

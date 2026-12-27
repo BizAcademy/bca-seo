@@ -49,10 +49,11 @@ function RootStack() {
       {/* Un visiteur qui ouvre une page réservée arrive sur la page d'accueil. */}
       <Stack.Protected guard={signedIn} redirectTo="/welcome">
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack.Protected>
-      {/* Les administrateurs utilisent seulement le panneau ; pas l'espace annonceur. */}
-      <Stack.Protected guard={signedIn && user?.role !== 'admin'} redirectTo="/admin">
+        {/* Ouverte aussi aux administrateurs : c'est ici qu'ils approuvent ou refusent une annonce. */}
         <Stack.Screen name="listing/[id]" options={{ title: 'Annonce' }} />
+      </Stack.Protected>
+      {/* Les administrateurs modèrent les annonces ; ils n'en rédigent pas. */}
+      <Stack.Protected guard={signedIn && user?.role !== 'admin'} redirectTo="/admin">
         <Stack.Screen name="listing/edit" options={{ title: 'Mon annonce' }} />
       </Stack.Protected>
       {/* Sans compte : uniquement l'accueil, la connexion et l'inscription. */}

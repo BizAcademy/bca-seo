@@ -26,8 +26,11 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
 
   // Hide direct/deep links into the consumer workspace for administrators.
-  const blockedForAdmin = isAdmin && activeScreen !== 'admin';
-  const blockedForUser = !isAdmin && activeScreen === 'admin';
+  // Les onglets restent montés sous une page ouverte par-dessus (ex. une annonce à modérer) :
+  // la redirection ne concerne que les onglets eux-mêmes.
+  const inTabs = segments[0] === '(tabs)';
+  const blockedForAdmin = inTabs && isAdmin && activeScreen !== 'admin';
+  const blockedForUser = inTabs && !isAdmin && activeScreen === 'admin';
   useEffect(() => {
     if (blockedForAdmin) router.replace('/admin');
     else if (blockedForUser) router.replace('/');
