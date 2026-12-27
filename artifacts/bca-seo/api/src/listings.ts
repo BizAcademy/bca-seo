@@ -123,7 +123,26 @@ async function mediaFor(ids: string[]): Promise<Map<string, MediaRow[]>> {
   return map;
 }
 
-function serialize(row: ListingRow, media: MediaRow[], withPrivate: boolean) {
+/**
+ * Photo de profil des auteurs. Si la colonne photo_path n'existe pas encore en base,
+ * les annonces restent consultables, simplement sans photo de profil.
+ */
+async function photosFor(ownerIds: string[]): Promise<Map<string, string>> {
+  if (ownerIds.length === 0) return new Map();
+  try {
+    const rows = await select<{ id: string; photo_path: string }>(
+      'SELECT id, photo_path FROM users WHERE id IN (?) AND photo_path IS NOT NULL',
+      [ownerIds],
+    );
+    return new Map(rows.map((r) => [r.id, r.photo_path]));
+  } catch (err) {
+    if ((err as { code?: string }).code !== 'ER_BAD_FIELD_ERROR') throw err;
+    console.warn('Colonne users.photo_path absente : exécuter le ALTER TABLE de db/schema.sql.');
+    return new Map();
+  }
+}
+
+function serialize(row: ListingRow, media: MediaRow[], ownerPhoto: string | null, withPrivate: boolean) {
   const cover = media.find((m) => m.type === 'image');
   return {
     id: row.id,
@@ -141,7 +160,7 @@ function serialize(row: ListingRow, media: MediaRow[], withPrivate: boolean) {
     whatsapp: row.whatsapp,
     price: row.price,
     priceUnit: row.price_unit,
-    owner: { id: row.owner_id, fullName: row.owner_name },
+    owner: { id: row.owner_id, fullName: row.owner_name, photoUrl: publicUrl(ownerPhoto) },
     coverUrl: cover ? publicUrl(cover.path) : null,
     media: media.map((m) => ({ id: m.id, type: m.type, url: publicUrl(m.path) })),
     createdAt: row.created_at,
@@ -154,8 +173,11 @@ function serialize(row: ListingRow, media: MediaRow[], withPrivate: boolean) {
 export type ListingDto = ReturnType<typeof serialize>;
 
 export async function serializeMany(rows: ListingRow[], withPrivate: boolean): Promise<ListingDto[]> {
-  const media = await mediaFor(rows.map((r) => r.id));
-  return rows.map((r) => serialize(r, media.get(r.id) ?? [], withPrivate));
+  const [media, photos] = await Promise.all([
+    mediaFor(rows.map((r) => r.id)),
+    photosFor([...new Set(rows.map((r) => r.owner_id))]),
+  ]);
+  return rows.map((r) => serialize(r, media.get(r.id) ?? [], photos.get(r.owner_id) ?? null, withPrivate));
 }
 
 export async function findListing(id: string): Promise<ListingRow | undefined> {

@@ -7,6 +7,7 @@ import rateLimit from 'express-rate-limit';
 import { currentUser, requireAuth, signToken, type Role } from '../auth.js';
 import { exec, selectOne } from '../db.js';
 import { HttpError } from '../errors.js';
+import { profilePhotoUpload, publicUrl, receiveImage, removeFile } from '../uploads.js';
 import { loginSchema, profileSchema, registerSchema } from '../validation.js';
 
 interface UserRow {
@@ -17,6 +18,8 @@ interface UserRow {
   whatsapp: string | null;
   country: string | null;
   city: string | null;
+  /** Absent tant que la colonne n'a pas été ajoutée en base (voir db/schema.sql). */
+  photo_path?: string | null;
   role: Role;
   is_banned: number;
   created_at: Date;
@@ -30,6 +33,7 @@ export function serializeUser(u: UserRow) {
     whatsapp: u.whatsapp,
     country: u.country,
     city: u.city,
+    photoUrl: publicUrl(u.photo_path ?? null),
     role: u.role,
     isBanned: Boolean(u.is_banned),
     createdAt: u.created_at,
@@ -98,4 +102,28 @@ accountRouter.patch('/me', requireAuth, async (req, res) => {
   const user = await findById(id);
   if (!user) throw new HttpError(401, 'Connectez-vous pour continuer.');
   res.json({ user: serializeUser(user) });
+});
+
+/** Enregistre la nouvelle photo de profil (ou null), puis efface l'ancien fichier. */
+async function replacePhoto(id: string, path: string | null) {
+  const previous = await findById(id);
+  try {
+    await exec('UPDATE users SET photo_path = ? WHERE id = ?', [path, id]);
+  } catch (err) {
+    await removeFile(path);
+    throw err;
+  }
+  await removeFile(previous?.photo_path);
+  const user = await findById(id);
+  if (!user) throw new HttpError(401, 'Connectez-vous pour continuer.');
+  return serializeUser(user);
+}
+
+accountRouter.put('/me/photo', requireAuth, async (req, res) => {
+  const path = await receiveImage(profilePhotoUpload, req, res);
+  res.json({ user: await replacePhoto(currentUser(req).id, path) });
+});
+
+accountRouter.delete('/me/photo', requireAuth, async (req, res) => {
+  res.json({ user: await replacePhoto(currentUser(req).id, null) });
 });

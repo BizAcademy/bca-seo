@@ -147,6 +147,16 @@ CREATE TABLE IF NOT EXISTS welcome_images (
   COLLATE=utf8mb4_unicode_ci;
 ```
 
+La photo de profil demande une colonne de plus. À exécuter **avant** de déployer
+la version qui l'introduit (sans effet sur la version précédente, et sans risque
+si la requête est lancée deux fois) :
+
+```sql
+ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_path VARCHAR(255) NULL AFTER city;
+```
+
+Sans cette colonne, le site reste consultable, mais l'envoi d'une photo de profil échoue.
+
 Exécuter, si nécessaire, dans la base MariaDB existante, après sauvegarde.
 Ne pas recréer la base et ne pas lancer de migration destructive.
 

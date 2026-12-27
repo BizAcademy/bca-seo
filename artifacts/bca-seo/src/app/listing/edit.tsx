@@ -418,6 +418,12 @@ export default function EditListingScreen() {
                 />
               }>
               <Text style={type.small}>Photos JPG, PNG ou WebP (10 Mo max). Vidéos MP4 ou MOV (50 Mo max).</Text>
+              {isPro ? (
+                <Text style={type.small}>
+                  Montrez ici votre travail. Sur la carte de l’annonce, c’est votre photo de profil qui s’affiche : elle
+                  se choisit dans l’onglet Compte.
+                </Text>
+              ) : null}
               {upload ? <Notice tone="info">{upload}</Notice> : null}
               {listing.media.length > 0 ? (
                 <View style={styles.grid}>

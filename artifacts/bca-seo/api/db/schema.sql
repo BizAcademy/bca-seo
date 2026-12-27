@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS users (
   UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Photo de profil, affichée sur la carte des annonces professionnelles.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_path VARCHAR(255) NULL AFTER city;
+
 CREATE TABLE IF NOT EXISTS listings (
   id               CHAR(36)      NOT NULL,
   owner_id         CHAR(36)      NOT NULL,

@@ -37813,7 +37813,7 @@ var require_multer = __commonJS({
       }
       return makeMiddleware(setup.bind(this));
     };
-    function multer4(options) {
+    function multer3(options) {
       if (options === void 0) {
         return new Multer({});
       }
@@ -37822,7 +37822,7 @@ var require_multer = __commonJS({
       }
       throw new TypeError("Expected object for argument options");
     }
-    module2.exports = multer4;
+    module2.exports = multer3;
     module2.exports.diskStorage = diskStorage;
     module2.exports.memoryStorage = memoryStorage;
     module2.exports.MulterError = MulterError;
@@ -82895,7 +82895,7 @@ var errorHandler = (err, _req, res, _next) => {
 };
 
 // artifacts/bca-seo/api/src/routes/account.ts
-var import_node_crypto2 = require("node:crypto");
+var import_node_crypto3 = require("node:crypto");
 
 // node_modules/.pnpm/bcryptjs@3.0.3/node_modules/bcryptjs/index.js
 var import_crypto = __toESM(require("crypto"), 1);
@@ -85732,6 +85732,100 @@ function currentUser(req) {
   return req.user;
 }
 
+// artifacts/bca-seo/api/src/uploads.ts
+var import_node_crypto2 = require("node:crypto");
+var import_node_fs = __toESM(require("node:fs"), 1);
+var import_node_path2 = __toESM(require("node:path"), 1);
+var import_multer2 = __toESM(require_multer(), 1);
+var MEDIA_TYPES = {
+  "image/jpeg": { ext: ".jpg", kind: "image" },
+  "image/png": { ext: ".png", kind: "image" },
+  "image/webp": { ext: ".webp", kind: "image" },
+  "video/mp4": { ext: ".mp4", kind: "video" },
+  "video/quicktime": { ext: ".mov", kind: "video" },
+  "video/webm": { ext: ".webm", kind: "video" }
+};
+var DOC_TYPES = {
+  "application/pdf": { ext: ".pdf" }
+};
+var IMAGE_TYPES = Object.fromEntries(Object.entries(MEDIA_TYPES).filter(([, t]) => t.kind === "image"));
+var MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+var MAX_FILE_BYTES = 50 * 1024 * 1024;
+var WELCOME_FOLDER = "accueil";
+import_node_fs.default.mkdirSync(config.uploadDir, { recursive: true });
+var userFolder = (req) => currentUser(req).id;
+function storageFor(types, folder = userFolder) {
+  return import_multer2.default.diskStorage({
+    destination(req, _file2, cb) {
+      const dir = import_node_path2.default.join(config.uploadDir, folder(req));
+      import_node_fs.default.mkdir(dir, { recursive: true }, (err) => cb(err, dir));
+    },
+    filename(_req, file2, cb) {
+      const ext = types[file2.mimetype]?.ext ?? "";
+      cb(null, `${(0, import_node_crypto2.randomUUID)()}${ext}`);
+    }
+  });
+}
+function filterFor(types, message) {
+  return (_req, file2, cb) => {
+    if (types[file2.mimetype]) cb(null, true);
+    else cb(new HttpError(400, message));
+  };
+}
+var mediaUpload = (0, import_multer2.default)({
+  storage: storageFor(MEDIA_TYPES),
+  limits: { fileSize: MAX_FILE_BYTES, files: 1 },
+  fileFilter: filterFor(MEDIA_TYPES, "Format non accept\xE9. Photos : JPG, PNG, WebP. Vid\xE9os : MP4, MOV, WebM.")
+});
+var cvUpload = (0, import_multer2.default)({
+  storage: storageFor(DOC_TYPES),
+  limits: { fileSize: MAX_FILE_BYTES, files: 1 },
+  fileFilter: filterFor(DOC_TYPES, "Le CV doit \xEAtre un fichier PDF.")
+});
+var imageUpload = (folder) => (0, import_multer2.default)({
+  storage: storageFor(IMAGE_TYPES, folder),
+  limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
+  fileFilter: filterFor(IMAGE_TYPES, "Image non accept\xE9e. Formats : JPG, PNG ou WebP.")
+});
+var welcomeImageUpload = imageUpload(() => WELCOME_FOLDER);
+var profilePhotoUpload = imageUpload();
+async function receiveImage(upload, req, res) {
+  try {
+    await new Promise(
+      (resolve, reject) => upload.single("file")(req, res, (err) => err ? reject(err) : resolve())
+    );
+  } catch (err) {
+    if (err instanceof import_multer2.default.MulterError && err.code === "LIMIT_FILE_SIZE") {
+      throw new HttpError(400, "Image trop volumineuse (10 Mo maximum).");
+    }
+    throw err;
+  }
+  if (!req.file) throw new HttpError(400, "Aucune image re\xE7ue.");
+  return relativePath(req.file.path);
+}
+function mediaKind(mimetype) {
+  const kind = MEDIA_TYPES[mimetype]?.kind;
+  if (!kind) throw new HttpError(400, "Format non accept\xE9.");
+  return kind;
+}
+function relativePath(absolute) {
+  return import_node_path2.default.relative(config.uploadDir, absolute).split(import_node_path2.default.sep).join("/");
+}
+function publicUrl(relative) {
+  return relative ? `${config.publicUrl}/uploads/${relative}` : null;
+}
+async function removeFile(relative) {
+  if (!relative) return;
+  const absolute = import_node_path2.default.resolve(config.uploadDir, relative);
+  if (!absolute.startsWith(config.uploadDir + import_node_path2.default.sep)) return;
+  await import_node_fs.default.promises.rm(absolute, { force: true });
+}
+async function removeUserFolder(userId) {
+  const dir = import_node_path2.default.resolve(config.uploadDir, userId);
+  if (!dir.startsWith(config.uploadDir + import_node_path2.default.sep)) return;
+  await import_node_fs.default.promises.rm(dir, { recursive: true, force: true });
+}
+
 // artifacts/bca-seo/api/src/validation.ts
 var KINDS = [
   "professionnel",
@@ -85825,6 +85919,7 @@ function serializeUser(u) {
     whatsapp: u.whatsapp,
     country: u.country,
     city: u.city,
+    photoUrl: publicUrl(u.photo_path ?? null),
     role: u.role,
     isBanned: Boolean(u.is_banned),
     createdAt: u.created_at
@@ -85844,7 +85939,7 @@ accountRouter.post("/auth/register", authLimiter, async (req, res) => {
   const input2 = registerSchema.parse(req.body);
   const existing = await selectOne("SELECT id FROM users WHERE email = ?", [input2.email]);
   if (existing) throw new HttpError(409, "Un compte existe d\xE9j\xE0 avec cet e-mail.");
-  const id = (0, import_node_crypto2.randomUUID)();
+  const id = (0, import_node_crypto3.randomUUID)();
   const hash3 = await bcryptjs_default.hash(input2.password, 12);
   await exec("INSERT INTO users (id, email, password_hash, full_name) VALUES (?, ?, ?, ?)", [
     id,
@@ -85883,87 +85978,29 @@ accountRouter.patch("/me", requireAuth, async (req, res) => {
   if (!user) throw new HttpError(401, "Connectez-vous pour continuer.");
   res.json({ user: serializeUser(user) });
 });
+async function replacePhoto(id, path4) {
+  const previous = await findById(id);
+  try {
+    await exec("UPDATE users SET photo_path = ? WHERE id = ?", [path4, id]);
+  } catch (err) {
+    await removeFile(path4);
+    throw err;
+  }
+  await removeFile(previous?.photo_path);
+  const user = await findById(id);
+  if (!user) throw new HttpError(401, "Connectez-vous pour continuer.");
+  return serializeUser(user);
+}
+accountRouter.put("/me/photo", requireAuth, async (req, res) => {
+  const path4 = await receiveImage(profilePhotoUpload, req, res);
+  res.json({ user: await replacePhoto(currentUser(req).id, path4) });
+});
+accountRouter.delete("/me/photo", requireAuth, async (req, res) => {
+  res.json({ user: await replacePhoto(currentUser(req).id, null) });
+});
 
 // artifacts/bca-seo/api/src/routes/admin.ts
 var import_express2 = __toESM(require_express2(), 1);
-
-// artifacts/bca-seo/api/src/uploads.ts
-var import_node_crypto3 = require("node:crypto");
-var import_node_fs = __toESM(require("node:fs"), 1);
-var import_node_path2 = __toESM(require("node:path"), 1);
-var import_multer2 = __toESM(require_multer(), 1);
-var MEDIA_TYPES = {
-  "image/jpeg": { ext: ".jpg", kind: "image" },
-  "image/png": { ext: ".png", kind: "image" },
-  "image/webp": { ext: ".webp", kind: "image" },
-  "video/mp4": { ext: ".mp4", kind: "video" },
-  "video/quicktime": { ext: ".mov", kind: "video" },
-  "video/webm": { ext: ".webm", kind: "video" }
-};
-var DOC_TYPES = {
-  "application/pdf": { ext: ".pdf" }
-};
-var IMAGE_TYPES = Object.fromEntries(Object.entries(MEDIA_TYPES).filter(([, t]) => t.kind === "image"));
-var MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-var MAX_FILE_BYTES = 50 * 1024 * 1024;
-var WELCOME_FOLDER = "accueil";
-import_node_fs.default.mkdirSync(config.uploadDir, { recursive: true });
-var userFolder = (req) => currentUser(req).id;
-function storageFor(types, folder = userFolder) {
-  return import_multer2.default.diskStorage({
-    destination(req, _file2, cb) {
-      const dir = import_node_path2.default.join(config.uploadDir, folder(req));
-      import_node_fs.default.mkdir(dir, { recursive: true }, (err) => cb(err, dir));
-    },
-    filename(_req, file2, cb) {
-      const ext = types[file2.mimetype]?.ext ?? "";
-      cb(null, `${(0, import_node_crypto3.randomUUID)()}${ext}`);
-    }
-  });
-}
-function filterFor(types, message) {
-  return (_req, file2, cb) => {
-    if (types[file2.mimetype]) cb(null, true);
-    else cb(new HttpError(400, message));
-  };
-}
-var mediaUpload = (0, import_multer2.default)({
-  storage: storageFor(MEDIA_TYPES),
-  limits: { fileSize: MAX_FILE_BYTES, files: 1 },
-  fileFilter: filterFor(MEDIA_TYPES, "Format non accept\xE9. Photos : JPG, PNG, WebP. Vid\xE9os : MP4, MOV, WebM.")
-});
-var cvUpload = (0, import_multer2.default)({
-  storage: storageFor(DOC_TYPES),
-  limits: { fileSize: MAX_FILE_BYTES, files: 1 },
-  fileFilter: filterFor(DOC_TYPES, "Le CV doit \xEAtre un fichier PDF.")
-});
-var welcomeImageUpload = (0, import_multer2.default)({
-  storage: storageFor(IMAGE_TYPES, () => WELCOME_FOLDER),
-  limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
-  fileFilter: filterFor(IMAGE_TYPES, "Image non accept\xE9e. Formats : JPG, PNG ou WebP.")
-});
-function mediaKind(mimetype) {
-  const kind = MEDIA_TYPES[mimetype]?.kind;
-  if (!kind) throw new HttpError(400, "Format non accept\xE9.");
-  return kind;
-}
-function relativePath(absolute) {
-  return import_node_path2.default.relative(config.uploadDir, absolute).split(import_node_path2.default.sep).join("/");
-}
-function publicUrl(relative) {
-  return relative ? `${config.publicUrl}/uploads/${relative}` : null;
-}
-async function removeFile(relative) {
-  if (!relative) return;
-  const absolute = import_node_path2.default.resolve(config.uploadDir, relative);
-  if (!absolute.startsWith(config.uploadDir + import_node_path2.default.sep)) return;
-  await import_node_fs.default.promises.rm(absolute, { force: true });
-}
-async function removeUserFolder(userId) {
-  const dir = import_node_path2.default.resolve(config.uploadDir, userId);
-  if (!dir.startsWith(config.uploadDir + import_node_path2.default.sep)) return;
-  await import_node_fs.default.promises.rm(dir, { recursive: true, force: true });
-}
 
 // artifacts/bca-seo/api/src/listings.ts
 var LISTING_COLUMNS = `
@@ -86031,7 +86068,21 @@ async function mediaFor(ids) {
   }
   return map2;
 }
-function serialize(row, media, withPrivate) {
+async function photosFor(ownerIds) {
+  if (ownerIds.length === 0) return /* @__PURE__ */ new Map();
+  try {
+    const rows = await select(
+      "SELECT id, photo_path FROM users WHERE id IN (?) AND photo_path IS NOT NULL",
+      [ownerIds]
+    );
+    return new Map(rows.map((r) => [r.id, r.photo_path]));
+  } catch (err) {
+    if (err.code !== "ER_BAD_FIELD_ERROR") throw err;
+    console.warn("Colonne users.photo_path absente : ex\xE9cuter le ALTER TABLE de db/schema.sql.");
+    return /* @__PURE__ */ new Map();
+  }
+}
+function serialize(row, media, ownerPhoto, withPrivate) {
   const cover = media.find((m) => m.type === "image");
   return {
     id: row.id,
@@ -86049,7 +86100,7 @@ function serialize(row, media, withPrivate) {
     whatsapp: row.whatsapp,
     price: row.price,
     priceUnit: row.price_unit,
-    owner: { id: row.owner_id, fullName: row.owner_name },
+    owner: { id: row.owner_id, fullName: row.owner_name, photoUrl: publicUrl(ownerPhoto) },
     coverUrl: cover ? publicUrl(cover.path) : null,
     media: media.map((m) => ({ id: m.id, type: m.type, url: publicUrl(m.path) })),
     createdAt: row.created_at,
@@ -86059,8 +86110,11 @@ function serialize(row, media, withPrivate) {
   };
 }
 async function serializeMany(rows, withPrivate) {
-  const media = await mediaFor(rows.map((r) => r.id));
-  return rows.map((r) => serialize(r, media.get(r.id) ?? [], withPrivate));
+  const [media, photos] = await Promise.all([
+    mediaFor(rows.map((r) => r.id)),
+    photosFor([...new Set(rows.map((r) => r.owner_id))])
+  ]);
+  return rows.map((r) => serialize(r, media.get(r.id) ?? [], photos.get(r.owner_id) ?? null, withPrivate));
 }
 async function findListing(id) {
   return selectOne(`SELECT ${LISTING_COLUMNS} ${LISTING_FROM} WHERE l.id = ?`, [id]);
@@ -86400,7 +86454,6 @@ listingsRouter.post("/listings/:id/cv", requireAuth, async (req, res) => {
 
 // artifacts/bca-seo/api/src/routes/welcome.ts
 var import_express5 = __toESM(require_express2(), 1);
-var import_multer3 = __toESM(require_multer(), 1);
 var WELCOME_SLIDES = ["bienvenue", "professionnels", "lieux", "whatsapp", "connexion"];
 var slideSchema = external_exports.enum(WELCOME_SLIDES, { error: "Page d'accueil inconnue." });
 async function welcomeImages() {
@@ -86419,22 +86472,11 @@ welcomeRouter.get("/welcome", async (_req, res) => {
 });
 welcomeRouter.put("/admin/welcome/:slide/image", requireAuth, requireAdmin, async (req, res) => {
   const slide = slideSchema.parse(req.params.slide);
-  try {
-    await new Promise(
-      (resolve, reject) => welcomeImageUpload.single("file")(req, res, (err) => err ? reject(err) : resolve())
-    );
-  } catch (err) {
-    if (err instanceof import_multer3.default.MulterError && err.code === "LIMIT_FILE_SIZE") {
-      throw new HttpError(400, "Image trop volumineuse (10 Mo maximum).");
-    }
-    throw err;
-  }
-  const file2 = req.file;
-  if (!file2) throw new HttpError(400, "Aucune image re\xE7ue.");
+  const path4 = await receiveImage(welcomeImageUpload, req, res);
   const previous = await selectOne("SELECT path FROM welcome_images WHERE slide = ?", [slide]);
   await exec(
     "INSERT INTO welcome_images (slide, path) VALUES (?, ?) ON DUPLICATE KEY UPDATE path = VALUES(path)",
-    [slide, relativePath(file2.path)]
+    [slide, path4]
   );
   await removeFile(previous?.path);
   res.json({ images: await welcomeImages() });

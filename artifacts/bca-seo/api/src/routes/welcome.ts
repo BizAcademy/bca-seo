@@ -1,11 +1,9 @@
 import { Router } from 'express';
-import multer from 'multer';
 import { z } from 'zod';
 
 import { requireAdmin, requireAuth } from '../auth.js';
 import { exec, select, selectOne } from '../db.js';
-import { HttpError } from '../errors.js';
-import { publicUrl, relativePath, removeFile, welcomeImageUpload } from '../uploads.js';
+import { publicUrl, receiveImage, removeFile, welcomeImageUpload } from '../uploads.js';
 
 /** Pages d'accueil dont l'image peut être changée (même ordre que dans l'application). */
 export const WELCOME_SLIDES = ['bienvenue', 'professionnels', 'lieux', 'whatsapp', 'connexion'] as const;
@@ -34,23 +32,12 @@ welcomeRouter.get('/welcome', async (_req, res) => {
 
 welcomeRouter.put('/admin/welcome/:slide/image', requireAuth, requireAdmin, async (req, res) => {
   const slide = slideSchema.parse(req.params.slide);
-  try {
-    await new Promise<void>((resolve, reject) =>
-      welcomeImageUpload.single('file')(req, res, (err?: unknown) => (err ? reject(err) : resolve())),
-    );
-  } catch (err) {
-    if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
-      throw new HttpError(400, 'Image trop volumineuse (10 Mo maximum).');
-    }
-    throw err;
-  }
-  const file = req.file;
-  if (!file) throw new HttpError(400, 'Aucune image reçue.');
+  const path = await receiveImage(welcomeImageUpload, req, res);
 
   const previous = await selectOne<{ path: string }>('SELECT path FROM welcome_images WHERE slide = ?', [slide]);
   await exec(
     'INSERT INTO welcome_images (slide, path) VALUES (?, ?) ON DUPLICATE KEY UPDATE path = VALUES(path)',
-    [slide, relativePath(file.path)],
+    [slide, path],
   );
   await removeFile(previous?.path);
   res.json({ images: await welcomeImages() });

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import multer from 'multer';
 
 import { currentUser } from './auth.js';
@@ -67,11 +67,31 @@ export const cvUpload = multer({
   fileFilter: filterFor(DOC_TYPES, 'Le CV doit être un fichier PDF.'),
 });
 
-export const welcomeImageUpload = multer({
-  storage: storageFor(IMAGE_TYPES, () => WELCOME_FOLDER),
-  limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
-  fileFilter: filterFor(IMAGE_TYPES, 'Image non acceptée. Formats : JPG, PNG ou WebP.'),
-});
+const imageUpload = (folder?: (req: Request) => string) =>
+  multer({
+    storage: storageFor(IMAGE_TYPES, folder),
+    limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
+    fileFilter: filterFor(IMAGE_TYPES, 'Image non acceptée. Formats : JPG, PNG ou WebP.'),
+  });
+
+export const welcomeImageUpload = imageUpload(() => WELCOME_FOLDER);
+export const profilePhotoUpload = imageUpload();
+
+/** Reçoit une seule image (champ « file ») et renvoie son chemin relatif. */
+export async function receiveImage(upload: multer.Multer, req: Request, res: Response): Promise<string> {
+  try {
+    await new Promise<void>((resolve, reject) =>
+      upload.single('file')(req, res, (err?: unknown) => (err ? reject(err) : resolve())),
+    );
+  } catch (err) {
+    if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+      throw new HttpError(400, 'Image trop volumineuse (10 Mo maximum).');
+    }
+    throw err;
+  }
+  if (!req.file) throw new HttpError(400, 'Aucune image reçue.');
+  return relativePath(req.file.path);
+}
 
 export function mediaKind(mimetype: string): 'image' | 'video' {
   const kind = MEDIA_TYPES[mimetype]?.kind;

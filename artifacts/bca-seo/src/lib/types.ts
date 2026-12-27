@@ -9,6 +9,7 @@ export interface User {
   whatsapp: string | null;
   country: string | null;
   city: string | null;
+  photoUrl: string | null;
   role: Role;
   isBanned: boolean;
   createdAt: string;
@@ -38,7 +39,7 @@ export interface Listing {
   whatsapp: string;
   price: number | null;
   priceUnit: string | null;
-  owner: { id: string; fullName: string };
+  owner: { id: string; fullName: string; photoUrl: string | null };
   coverUrl: string | null;
   media: Media[];
   createdAt: string;

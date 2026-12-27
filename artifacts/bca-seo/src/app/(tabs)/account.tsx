@@ -1,13 +1,96 @@
 import Feather from '@expo/vector-icons/Feather';
+import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { Button, Card, ErrorBanner, Field, Notice, Screen, Section } from '@/components/ui';
-import { api, ApiError, errorMessage } from '@/lib/api';
+import { api, ApiError, errorMessage, fileForm } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { initials } from '@/lib/format';
+import { confirm, notify } from '@/lib/dialogs';
+import { pickedFromAsset } from '@/lib/pick';
 import type { User } from '@/lib/types';
 import { colors, fonts, radius, space, type } from '@/theme';
+
+/** Nom, e-mail et photo de profil. */
+function Identity({ user }: { user: User }) {
+  const { setUser } = useAuth();
+  const [busy, setBusy] = useState(false);
+
+  async function choose() {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      notify('Autorisation refusée', "Autorisez l'accès à vos photos dans les réglages du téléphone.");
+      return;
+    }
+    // Sur téléphone, l'utilisateur recadre sa photo en carré. Sur le web, elle est centrée automatiquement.
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+    const asset = result.canceled ? undefined : result.assets[0];
+    if (!asset) return;
+    setBusy(true);
+    try {
+      const res = await api<{ user: User }>('/me/photo', { method: 'PUT', form: fileForm(pickedFromAsset(asset)) });
+      setUser(res.user);
+    } catch (err) {
+      notify('Envoi impossible', errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    const ok = await confirm('Retirer votre photo ?', 'Vos initiales la remplaceront sur vos annonces.', 'Retirer', true);
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const res = await api<{ user: User }>('/me/photo', { method: 'DELETE' });
+      setUser(res.user);
+    } catch (err) {
+      notify('Suppression impossible', errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card style={styles.identity}>
+      <View style={styles.identityRow}>
+        <Avatar name={user.fullName} url={user.photoUrl} size={84} />
+        <View style={styles.identityText}>
+          <Text style={type.title}>{user.fullName}</Text>
+          <Text style={type.small}>{user.email}</Text>
+          {user.role === 'admin' ? (
+            <View style={styles.adminTag}>
+              <Feather name="shield" size={12} color={colors.greenDark} />
+              <Text style={styles.adminTagText}>Administrateur</Text>
+            </View>
+          ) : null}
+        </View>
+      </View>
+      <Text style={type.small}>
+        Votre photo de profil s’affiche sur la carte de vos annonces professionnelles. JPG, PNG ou WebP, 10 Mo maximum.
+      </Text>
+      <View style={styles.photoActions}>
+        <Button
+          label={user.photoUrl ? 'Changer la photo' : 'Ajouter ma photo'}
+          variant="secondary"
+          icon="camera"
+          onPress={choose}
+          loading={busy}
+          style={styles.photoButton}
+        />
+        {user.photoUrl ? (
+          <Button label="Retirer" variant="danger" icon="trash-2" onPress={remove} disabled={busy} />
+        ) : null}
+      </View>
+    </Card>
+  );
+}
 
 function ProfileForm({ user }: { user: User }) {
   const { setUser, logout } = useAuth();
@@ -47,21 +130,7 @@ function ProfileForm({ user }: { user: User }) {
 
   return (
     <Screen>
-      <Card style={styles.identity}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initials(user.fullName)}</Text>
-        </View>
-        <View style={styles.identityText}>
-          <Text style={type.title}>{user.fullName}</Text>
-          <Text style={type.small}>{user.email}</Text>
-          {user.role === 'admin' ? (
-            <View style={styles.adminTag}>
-              <Feather name="shield" size={12} color={colors.greenDark} />
-              <Text style={styles.adminTagText}>Administrateur</Text>
-            </View>
-          ) : null}
-        </View>
-      </Card>
+      <Identity user={user} />
 
       <Section title="Mes informations">
         <Text style={[type.small, styles.help]}>
@@ -103,18 +172,11 @@ export default function AccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  identity: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  identity: { gap: space.md },
+  identityRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   identityText: { flex: 1, gap: 2, minWidth: 0 },
-  avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: colors.blue,
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: '0px 8px 18px rgba(65, 68, 231, 0.25)',
-  },
-  avatarText: { fontFamily: fonts.bold, color: colors.white, fontSize: 22 },
+  photoActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  photoButton: { flexGrow: 1 },
   adminTag: {
     flexDirection: 'row',
     alignItems: 'center',
