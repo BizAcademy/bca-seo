@@ -125,6 +125,28 @@ Sans accès au panneau et à la base de production, ces derniers points restent
   du site **au moment du build**. Les changer sur le serveur seul ne recompile
   pas le navigateur. Ne jamais préfixer un secret par `EXPO_PUBLIC_`.
 
+## Carte du quartier (Google Maps)
+
+La fiche d’un professionnel affiche une carte de son quartier dès que la variable
+facultative `GOOGLE_MAPS_EMBED_KEY` est définie dans **Node.js → Environment**,
+puis l’application redémarrée. Aucun nouveau build ni SQL n’est nécessaire.
+Sans cette variable, la fiche garde le bouton « Ouvrir dans Google Maps ».
+
+1. [Google Cloud Console](https://console.cloud.google.com/) : créer un projet
+   et lui associer un compte de facturation. La Maps Embed API est gratuite et
+   illimitée, mais Google exige ce compte.
+2. Activer **Maps Embed API** (bouton **Enable**).
+3. **Google Maps Platform → Keys & Credentials → Create credentials → API key**.
+4. Restreindre la clé avant de l’utiliser :
+   - **Application restrictions → Websites**, avec deux lignes :
+     `bcaseo.bizconnectacademy.com` et `bcaseo.bizconnectacademy.com/*` ;
+   - **API restrictions** : `Maps Embed API` uniquement.
+5. Enregistrer la clé dans Plesk, jamais dans le dépôt, puis **Restart App**.
+
+Cette clé est visible dans le navigateur des visiteurs, c’est normal : ce sont les
+restrictions de l’étape 4 qui la protègent. Si la carte affiche un message d’erreur
+de Google, vérifier la facturation, l’API activée et les deux lignes du domaine.
+
 ## SQL
 
 Cette préparation Plesk ne change pas le schéma. Aucune migration ne s’exécute

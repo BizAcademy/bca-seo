@@ -1,4 +1,5 @@
 import { select, selectOne } from './db.js';
+import { mapEmbedUrl } from './maps.js';
 import { publicUrl } from './uploads.js';
 import type { Kind, Status } from './validation.js';
 
@@ -157,6 +158,7 @@ function serialize(row: ListingRow, media: MediaRow[], ownerPhoto: string | null
     country: row.country,
     city: row.city,
     district: row.district,
+    mapUrl: row.kind === 'professionnel' ? mapEmbedUrl(row) : null,
     whatsapp: row.whatsapp,
     price: row.price,
     priceUnit: row.price_unit,

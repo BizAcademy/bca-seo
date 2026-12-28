@@ -36,6 +36,8 @@ export interface Listing {
   country: string;
   city: string;
   district: string | null;
+  /** Carte du quartier : professionnels seulement, null si la clé Google n'est pas configurée. */
+  mapUrl: string | null;
   whatsapp: string;
   price: number | null;
   priceUnit: string | null;

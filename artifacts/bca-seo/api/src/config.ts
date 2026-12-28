@@ -39,4 +39,6 @@ export const config = {
     .map((s) => s.trim())
     .filter(Boolean),
   trustProxy: process.env.TRUST_PROXY === '1',
+  // Facultatif. Visible dans le navigateur : à restreindre au domaine du site chez Google.
+  mapsEmbedKey: (process.env.GOOGLE_MAPS_EMBED_KEY ?? '').trim(),
 } as const;

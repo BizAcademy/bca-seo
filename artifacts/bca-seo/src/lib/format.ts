@@ -11,6 +11,11 @@ export function formatPlace(l: Pick<Listing, 'district' | 'city' | 'country'>): 
   return [l.district, l.city, l.country].filter(Boolean).join(', ');
 }
 
+/** Ouvre Google Maps (application ou site) sur un lieu. Ne demande aucune clé. */
+export function mapsLink(place: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+}
+
 export function formatPhone(international: string): string {
   // +237690000000 -> +237 690 00 00 00 (lisible, sans changer le numéro)
   const m = /^\+(\d{1,3})(\d+)$/.exec(international);

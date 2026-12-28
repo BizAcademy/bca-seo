@@ -63135,7 +63135,9 @@ var config = {
   uploadDir: import_node_path.default.resolve(process.env.UPLOAD_DIR ?? "uploads"),
   publicUrl: (process.env.PUBLIC_URL ?? `http://localhost:${port}`).replace(/\/+$/, ""),
   corsOrigins: (process.env.CORS_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
-  trustProxy: process.env.TRUST_PROXY === "1"
+  trustProxy: process.env.TRUST_PROXY === "1",
+  // Facultatif. Visible dans le navigateur : à restreindre au domaine du site chez Google.
+  mapsEmbedKey: (process.env.GOOGLE_MAPS_EMBED_KEY ?? "").trim()
 };
 
 // artifacts/bca-seo/api/src/errors.ts
@@ -86002,6 +86004,17 @@ accountRouter.delete("/me/photo", requireAuth, async (req, res) => {
 // artifacts/bca-seo/api/src/routes/admin.ts
 var import_express2 = __toESM(require_express2(), 1);
 
+// artifacts/bca-seo/api/src/maps.ts
+function mapEmbedUrl({ district, city, country }) {
+  if (!config.mapsEmbedKey) return null;
+  const params = new URLSearchParams({
+    key: config.mapsEmbedKey,
+    q: [district, city, country].filter(Boolean).join(", "),
+    language: "fr"
+  });
+  return `https://www.google.com/maps/embed/v1/place?${params}`;
+}
+
 // artifacts/bca-seo/api/src/listings.ts
 var LISTING_COLUMNS = `
   l.id, l.owner_id, u.full_name AS owner_name, l.kind, l.title, l.description,
@@ -86097,6 +86110,7 @@ function serialize(row, media, ownerPhoto, withPrivate) {
     country: row.country,
     city: row.city,
     district: row.district,
+    mapUrl: row.kind === "professionnel" ? mapEmbedUrl(row) : null,
     whatsapp: row.whatsapp,
     price: row.price,
     priceUnit: row.price_unit,

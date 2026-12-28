@@ -4,12 +4,13 @@ import type { ComponentProps } from 'react';
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { MapFrame } from '@/components/MapFrame';
 import { MediaGallery } from '@/components/MediaGallery';
 import { Button, Card, ErrorBanner, Field, Loading, Notice, Screen, Section, StatusBadge } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { confirm, notify } from '@/lib/dialogs';
-import { formatPhone, formatPlace, formatPrice, whatsappLink, years } from '@/lib/format';
+import { formatPhone, formatPlace, formatPrice, mapsLink, whatsappLink, years } from '@/lib/format';
 import { kindInfo } from '@/lib/kinds';
 import { mediaUrl } from '@/lib/media';
 import type { Listing, Status } from '@/lib/types';
@@ -156,8 +157,11 @@ export default function ListingScreen() {
   const isOwner = user?.id === listing.owner.id;
   const isAdmin = user?.role === 'admin';
   const price = formatPrice(listing.price, listing.priceUnit);
+  const place = formatPlace(listing);
+  // Un professionnel a sa propre rubrique « Localisation », avec la carte de son quartier.
+  const isPro = listing.kind === 'professionnel';
   const info: Info[] = [
-    { icon: 'map-pin', label: 'Localisation', value: formatPlace(listing) },
+    ...(isPro ? [] : [{ icon: 'map-pin', label: 'Localisation', value: place } as const]),
     ...(listing.experienceYears !== null
       ? [{ icon: 'award', label: 'Expérience', value: years(listing.experienceYears) } as const]
       : []),
@@ -191,6 +195,12 @@ export default function ListingScreen() {
     const message = `Bonjour, je vous contacte depuis BCA SEO au sujet de « ${listing.title} ».`;
     Linking.openURL(whatsappLink(listing.whatsapp, message)).catch(() =>
       notify("WhatsApp n'a pas pu s'ouvrir", `Contactez directement le ${formatPhone(listing.whatsapp)}.`),
+    );
+  }
+
+  function openMap() {
+    Linking.openURL(mapsLink(place)).catch(() =>
+      notify("Google Maps n'a pas pu s'ouvrir", `Cherchez « ${place} » dans Google Maps.`),
     );
   }
 
@@ -246,6 +256,21 @@ export default function ListingScreen() {
           {listing.portfolioUrl ? <LinkRow label="Voir le portfolio" url={listing.portfolioUrl} /> : null}
         </Section>
 
+        {isPro ? (
+          <Section title="Localisation">
+            <View style={styles.place}>
+              <Text style={type.body}>{place}</Text>
+              <Text style={type.small}>
+                {listing.district
+                  ? "Quartier indiqué par le professionnel, pas son adresse exacte."
+                  : "Ville indiquée par le professionnel, pas son adresse exacte."}
+              </Text>
+            </View>
+            {listing.mapUrl ? <MapFrame url={listing.mapUrl} title={`Carte : ${place}`} /> : null}
+            <Button label="Ouvrir dans Google Maps" variant="secondary" icon="map-pin" onPress={openMap} />
+          </Section>
+        ) : null}
+
         {listing.description ? (
           <Section title="Description">
             <Text style={type.body}>{listing.description}</Text>
@@ -284,6 +309,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   infoText: { flex: 1, minWidth: 0 },
+  place: { gap: 2 },
   linkRow: {
     flexDirection: 'row',
     alignItems: 'center',
